@@ -1,0 +1,45 @@
+# Bike-Navigation (深圳骑行路线规划与坡度分析)
+
+A Shenzhen-first cycling route planner, elevation/slope analyzer, and GPX 1.1 delivery toolkit targeting mobile web (Xiaomi 13 Ultra) and the iGPSPORT App + BSC300 bike computer.
+
+## V1 Goal
+
+1. Enter origin and destination (GPS or manual pin) to generate a bike-legal, connected route in Shenzhen.
+2. Inspect total distance, estimated elevation gain/loss, interactive elevation profile, and major climb segments (100 m average grade & steepest continuous 100 m) before riding.
+3. Compare meaningful alternative routes when available and adjust routes via simple waypoints.
+4. Export a version-consistent WGS84 GPX 1.1 file with valid elevation, import via iGPSPORT App, and navigate on BSC300.
+
+> **Out of V1 critical path**: in-ride phone voice navigation, real-time barometer grade, off-route rerouting, multi-brand bike computer support, and official cloud OAuth sync.
+
+## Repository Structure
+
+```text
+Bike-Navigation/
+├── AGENTS.md                  # Agent & contributor operating rules, constraints, and Git workflow
+├── README.md                  # Project overview
+├── apps/
+│   └── web/                   # Mobile-first web planning UI (also desktop-usable)
+├── services/
+│   ├── api/                   # Application API: route versioning, orchestration, GPX 1.1 export
+│   ├── elevation/             # Independent DEM sampling, smoothing, bridge/tunnel handling, climb analysis
+│   └── routing/               # Routing adapter & Shenzhen GraphHopper custom models/configs
+├── data/
+│   ├── raw/                   # Local unversioned OSM PBF & Copernicus GLO-30 tiles (gitignored)
+│   ├── processed/             # Generated GraphHopper caches & processed rasters (gitignored)
+│   └── samples/               # Shenzhen ~10 benchmark O/D specs & sanitized test fixtures
+├── scripts/                   # Local data prep, M0 verification scripts, R1–R8 evaluation tooling
+├── tests/                     # Cross-service contract & GPX validation tests
+└── docs/
+    ├── intent/                # 理解文档 — problem framing, context, four-category breakdown
+    ├── product/               # 产品决策 — V1 flow, scope, confirmed vs open choices
+    ├── architecture/          # 架构蓝图 — service boundaries, CRS/WGS84, routing/elevation/GPX specs
+    ├── plans/                 # 任务计划 — M0–M3 milestones, R1–R8 research agenda, budget gates
+    ├── evidence/              # 验证证据 — R1–R8 logs, Shenzhen route benchmarks, BSC300 test matrix
+    └── progress/              # 进度与交接 — current status & session handoff log
+```
+
+## Getting Started (Current Phase: M0 Pre-Development)
+
+1. Read [AGENTS.md](AGENTS.md) for non-negotiable engineering, licensing, CRS, and Git rules.
+2. Review [docs/progress/status.md](docs/progress/status.md) and [docs/plans/milestones.md](docs/plans/milestones.md) for current status and M0 entry tasks.
+3. Follow M0 first: validate one traceable Shenzhen route -> elevation analysis -> GPX 1.1 export -> physical BSC300 import before building full UI workflows.
