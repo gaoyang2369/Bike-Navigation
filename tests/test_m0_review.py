@@ -1,0 +1,118 @@
+import numpy as np
+import pytest
+import rasterio
+from rasterio.transform import from_origin
+from services.elevation.core import DEM, process, validate_sample, PARAMS
+from tests.test_m0 import sample
+from scripts.fetch_m0_data import eligible
+
+
+def test_longitude_endpoints():
+    for lon in (-180,180):
+        s = sample()
+        s['geometry_wgs84'] = [[lon,22],[lon,22.001]]
+        validate_sample(s)
+
+
+def test_tile_boundary_114(tmp_path):
+    paths = []
+    for west, value in ((113.8,0),(114.0,-3.5)):
+        p = tmp_path/f'{west}.tif'
+        with rasterio.open(p,'w',driver='GTiff',height=2,width=2,count=1,dtype='float32',
+                           crs='EPSG:4326',transform=from_origin(west,22.7,.1,.1),nodata=-9999) as ds:
+            ds.write(np.full((2,2),value,dtype='float32'),1)
+        paths.append(p)
+    for order in (paths,paths[::-1]):
+        dem = DEM(order)
+        try:
+            assert dem([[113.999999,22.6],[114.0,22.6],[114.000001,22.6]]) == [0,-3.5,-3.5]
+        finally:
+            dem.close()
+
+
+def test_window_equivalent_to_reference(monkeypatch):
+    import services.elevation.core as core
+    d = [0,5,24,50,75,101,150,151,200]
+    raw = [-3.5,0,10,2,-5,8,None,3,4]
+    expected = []
+    for i,x in enumerate(d):
+        if raw[i] is None:
+            expected.append(None)
+        else:
+            a,b = (0,6) if i < 6 else (7,9)
+            expected.append(np.mean([raw[j] for j in range(a,b) if abs(d[j]-x)<=50]))
+    for a,b in ((0,6),(7,9)):
+        assert core.smooth_window(d,raw,a,b) == pytest.approx(expected[a:b],abs=1e-12)
+    actual = process(d,raw)
+    monkeypatch.setattr(core,'smooth_window',lambda d,z,a,b: [float(np.mean([z[j] for j in range(a,b) if abs(d[j]-d[i])<=50])) for i in range(a,b)])
+    reference = process(d,raw)
+    assert actual[6] is None
+    assert actual[:6] == pytest.approx(reference[:6],abs=1e-12)
+    assert actual[7:] == pytest.approx(reference[7:],abs=1e-12)
+
+
+@pytest.mark.parametrize('tags',[
+    {'highway':'motorway'},{'highway':'trunk'},{'highway':'steps'},
+    {'highway':'secondary','bicycle':'no'}, {'highway':'secondary','bicycle':'private'},
+    {'highway':'secondary','bicycle':'dismount'}, {'highway':'secondary','opening_hours':'24/7'},
+    {'highway':'secondary','bicycle:conditional':'yes @ daylight'},
+])
+def test_corridor_exclusions(tags):
+    assert not eligible(tags)
+
+
+def test_cached_schema_and_antimeridian(monkeypatch):
+    import services.api.gpx as gpx
+    from services.elevation.core import analyze
+    s = sample()
+    s['geometry_wgs84'] = [[180,22],[180,22.001]]
+    r = analyze(s,lambda g:[0]*len(g))
+    monkeypatch.setattr(gpx.ET,'parse',lambda *args: pytest.fail('Schema recompiled'))
+    blob = gpx.export_gpx(r)
+    assert b'lon="-180.000000000"' in blob
+    assert gpx.export_gpx(r) == blob
+
+
+def test_web_share_branches():
+    import subprocess
+    from services.api.app import SHARE_SCRIPT
+    script = SHARE_SCRIPT.removeprefix('<script>').removesuffix('</script>')
+    harness = '''
+const assert = require('node:assert/strict');
+async function run(kind) {
+  const button = {hidden:true,dataset:{shareRoute:'m0-test'},nextElementSibling:{textContent:''}};
+  let task;
+  const document = {querySelectorAll:()=>({forEach:fn=>{task=fn(button);}})};
+  const navigator = kind==='absent' ? {} : {
+    canShare:()=>kind!=='unsupported',
+    share:async()=>{if(kind==='cancel') throw Object.assign(new Error(),{name:'AbortError'});}
+  };
+  const fetch=async()=>({ok:true,headers:{get:()=>kind==='wrong-version'?'other':'m0-test'},blob:async()=>new Blob(['GPX'])});
+  eval(SCRIPT);
+  await task;
+  if(['absent','unsupported','wrong-version'].includes(kind)) assert.equal(button.hidden,true);
+  else {
+    assert.equal(button.hidden,false);
+    await button.onclick();
+    assert.match(button.nextElementSibling.textContent,kind==='cancel'?/取消/:/不代表已导入/);
+  }
+}
+(async()=>{for(const kind of ['absent','unsupported','wrong-version','cancel','success']) await run(kind);})().catch(e=>{console.error(e);process.exit(1)});
+'''
+    import json
+    subprocess.run(['node','-e','const SCRIPT='+json.dumps(script)+';'+harness],check=True)
+
+
+def test_pbf_fallback_extraction(tmp_path):
+    import osmium
+    from scripts.fetch_m0_data import pbf_corridor
+    p = tmp_path/'synthetic.osm.pbf'
+    with osmium.SimpleWriter(str(p)) as writer:
+        for i,x in enumerate((114.27,114.28),1):
+            writer.add_node(osmium.osm.mutable.Node(id=i,location=(x,22.65)))
+        writer.add_way(osmium.osm.mutable.Way(id=1,nodes=[1,2],version=3,
+                       tags={'name':'碧三路','highway':'secondary'}))
+    elements = pbf_corridor(p)['elements']
+    assert len(elements) == 1
+    assert elements[0]['geometry'] == [{'lon':114.27,'lat':22.65},{'lon':114.28,'lat':22.65}]
+    assert elements[0]['version'] == 3

@@ -1,0 +1,10 @@
+{
+  "name": "SYNTHETIC TEST ONLY - NOT A REAL SHENZHEN ROUTE",
+  "crs": "EPSG:4326",
+  "direction": "synthetic east",
+  "geometry_wgs84": [[114.0, 22.55], [114.01, 22.55]],
+  "source": {"attribution": "Artificial coordinates and altitude for offline tests only; not navigable", "kind": "synthetic"},
+  "data_updated_at": {"fixture": "2026-12-01"},
+  "export_rights": {"gpx": true, "license": "Project-authored synthetic test fixture"},
+  "uncertain_segments": [{"start_m": 401, "end_m": 409, "reason": "synthetic_bridge", "treatment": "omit elevation and break grade"}]
+}

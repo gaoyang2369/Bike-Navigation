@@ -4,6 +4,23 @@
 
 ---
 
+## 2026-12-02 — M0-B real route and review fixes
+
+- 已解除真实路线阻塞，交付碧三路 4.367141 km / 379 点 / 26650 字节 GPX，版本 `m0-258c3f0f054de6c973990508`。5 桥段不伪造高程。
+- O(N) 平滑、经度边界、跨瓦片、XSD 缓存、渐进 Web Share 和默认真实 HTTP 自检均完成，32 项测试通过。
+- 用户已授权在 `feat/m0-minimal-verification` 提交全部变更并推送；没有修改 main。
+- 实机 App 导入、BSC300 同步/导航与海拔准确度保持待测；[完整来源、输出与手机步骤](../evidence/m0b-verification.md)。
+
+
+## 2026-12-01 — M0 implementation and offline verification
+
+- 已完整阅读 AGENTS.md、M0 任务书、架构蓝图与高程/GPX 规范。保留会话开始时已有 status.md 修改及未跟踪任务书；创建 `feat/m0-verification` 分支，无提交或推送。
+- 实现 D2 独立分析、D3 不可变快照与只读 API/手机下载页、D4 获取/流水线/真实 HTTP 自检及 18 个离线测试。Python 3.13.13 原生 venv；无 Docker。官方 GPX 1.1 XSD 校验通过。
+- D1：N22E113/N22E114 GLO-30 下载成功，均在忽略目录。OSM 请求连接失败、406 或超时，未生成真实 SZ-01 文件；真实默认流水线明确退出 1。D5 已如实回填，M0 未完成验收。
+- 修复缺测插值与 Windows TEMP 权限问题。合成流水线生成独立测试 GPX，真实 HTTP 自检通过，但这些结果不代表深圳高程可信度或 BSC300 兼容性。
+- 下次先执行数据获取脚本，取得并审查真实路线，再跑真实流水线、登记文件指标，最后做小米 13 Ultra → iGPSPORT → BSC300 导入/同步/导航与独立海拔核验。
+- 复现命令、阻塞 URL、文件指标和人工核验清单见 [运行记录](../evidence/m0-runbook.md)。设计参数与已知局限见 [实现补充](../architecture/m0-implementation.md)。
+
 ## 2026-12-01 — Project Initialization
 
 ### 完成事项
