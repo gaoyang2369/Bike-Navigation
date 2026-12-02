@@ -65,7 +65,7 @@ flowchart LR
 - 同一请求所有候选使用 `m1-v0.2` 和通过摘要检查的同一组 GLO-30 数据。差值比较的是排除各自未知区间后的已知估计爬升；未知覆盖率不同，不能解读为全程精确爬升优劣。
 - GraphHopper 只监听 `127.0.0.1:8989`。普通自行车 LM 模型，无 CH；有途经点时保留全部途经点并返回一条路线（GraphHopper 的备选算法仅支持两个端点）。返回 `requested_points`、`snapped_waypoints`、`snap_distances_m`；任一点吸附超过 500 m 则拒绝，不伪造连接线。
 - 原始深圳提取文件保留完整途经路段与引用节点。单独的 `shenzhen-bike.osm.pbf` 将已知禁骑/推行/私人/未核实条件与营业时间路段标为自行车不可通行；不推断未知路面为铺装。配置禁止 motorway、trunk、steps、ferry，禁止逆向骑行。临时管制与 OSM 缺失仍需实地核验。
-- 备选去重以原几何边（经纬度保留 5 位）的共享长度判断：共享超过较短路线的 90%，或候选独有长度不足 `max(300 m,5%)` 即丢弃。该阈值版本为 `sz-bike-access-v2`，不是“全城最优”保证。
+- 备选去重以原几何边（经纬度保留 5 位）的共享长度判断：共享超过较短路线的 90%，或候选独有长度不足 `max(300 m,5%)` 即丢弃。M1-C 的 `sz-bike-access-v3` 沿用该阈值，不是“全城最优”保证。
 - `GET /health` 的 `routing.ready`、`poi_index.ready/count`、`dem.ready` 分别报告依赖状态；顶层 `status=ok` 仅指 API 存活。依赖失败规划返回 503，非法输入/无路/吸附过远为 422，引擎协议异常为 502；不存在的版本为 404。
 - M1-B 静态前端采用同源；开发默认允许 `localhost:5173` 与 `127.0.0.1:5173` 的 GET/POST。局域网开发可通过 `BIKE_CORS_ORIGINS` 指定明确来源，不开放带凭据的通配 CORS。
 
@@ -78,3 +78,13 @@ flowchart LR
 - 默认 CyclOSM，支持 OSM；Carto 需 `VITE_CARTO_BASEMAP_KEY` 构建配置，未提供时禁用，防止当前无 key 服务返回水印占位图。外部瓦片网络不作为本地搜索/算路/下载的硬依赖；保留屏幕署名，无瓦片批量缓存。
 - `scripts/start_app.py` 验证/复用 8989 `/info` 的 bike profile，未就绪则启动原生路由；启动 FastAPI `0.0.0.0:8000`，检查 routing / poi_index / dem 均 ready，打印物理 WLAN IPv4。Ctrl+C 只清理本脚本启动的服务，不结束复用的引擎。
 - 复现、测试与实机限制见 [M1-B 验证记录](../evidence/m1b-verification.md)。
+
+## 7. M1-C 吸附、路段属性与按需瓦片
+
+- 当前候选的 `requested_points`、`snapped_waypoints`、`snap_distances_m` 一一对应（起、途经点、终）。主图钉取吸附坐标，原始点距离 >20 m 时以小圆点/细虚线与文字提示；该连线只是选点解释，不写入导航几何或 GPX。
+- GraphHopper `street_name` 是边名称明细，不是数值 encoded_value。客户端在高程重采样前把原索引明细转换为 `road_segments[{start_m,end_m,street_name,road_class,surface}]`；区间按累计米数覆盖，内部边界取后一段，终点允许取末段。无名或 missing 保留 null。
+- `routing_details` 保留原引擎索引用于审计，**不能拿它索引重采样后的 geometry_wgs84**。前端 HUD 必须以当前候选的累计米数查询 road_segments。新字段参与不可变快照哈希；历史快照字段缺失时诚实退回未知。
+- POI index_version=3：大型对象选择 bbox 中心附近真实节点；不生成假入口。geocode 新增 `subtitle`，源自地址/别名或位置坐标；兼容 v2 索引缺少此列的情况。相隔较远的同名对象可同时返回。
+- `sz-bike-access-v3` 不再让泛化 access/vehicle 限制覆盖明确自行车许可；use_sidepath 保留限制。未知 surface 的 TRACK/PATH/BRIDLEWAY 权重 0.15，distance_influence=180；方向与硬禁行保持。规则审计、输入哈希与固定 O/D 对比见 [M1-C 证据](../evidence/m1c-routing-quality.md)。
+- `GET /api/v1/tiles/{style}/{z}/{x}/{y}.png`：仅 cycle/osm、z10–18 与深圳 bbox 相交瓦片；固定 HTTPS 上游，无 URL 参数代理，无预取。明确 UA / 转发 Referer，最大 2 MiB，4 个并发上游，同瓦片请求合并；PNG 成功响应按需落地 tile-cache，7 天缓存，响应带 ETag / X-Tile-Cache，非法范围 404、上游失败 502。
+- 默认两个底图通过同源缓存代理加载；Leaflet updateWhenZooming=false / keepBuffer=4，只留存已查看邻近瓦片。公共上游初次加载仍可能慢；不将单张缓存命中结果当成全图清晰度或时延保证。Carto 可选配置保持原规则。

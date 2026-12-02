@@ -125,7 +125,12 @@ export default function SearchBox({
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => select(p)}
             >
-              <span>{p.name}</span>
+              <span>
+                {p.name}
+                {p.subtitle && (
+                  <small className="search-subtitle">{p.subtitle}</small>
+                )}
+              </span>
               <small>{categories[p.kind ?? ""] ?? "地点"}</small>
             </button>
           ))}

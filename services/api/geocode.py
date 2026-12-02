@@ -40,16 +40,21 @@ def search(query,limit=8,path=DEFAULT,photon=None):
         params = [v for t in terms for v in (f'%{t}%',f'%{t}%')]
         try:
             with connect(path) as db:
-                rows = db.execute(f'''SELECT osm_id,name,kind,lon,lat FROM pois WHERE {where}
+                columns = {r[1] for r in db.execute('pragma table_info(pois)')}
+                subtitle = 'subtitle' if 'subtitle' in columns else "''"
+                rows = db.execute(f'''SELECT osm_id,name,kind,lon,lat,{subtitle} FROM pois WHERE {where}
                     ORDER BY (name=?) DESC,CASE kind WHEN 'park' THEN 0 WHEN 'peak' THEN 1
                     WHEN 'landmark' THEN 2 WHEN 'station' THEN 3 WHEN 'place' THEN 4 ELSE 5 END,
                     length(name),osm_id LIMIT ?''',params+[query,limit*10]).fetchall()
             seen = set()
-            for identity,name,kind,lon,lat in rows:
-                if (name,kind) in seen or not in_bounds(lon,lat):
+            for identity,name,kind,lon,lat,subtitle in rows:
+                # Co-located duplicate nodes are redundant; distant namesakes are not.
+                key = (name,kind,round(lon,2),round(lat,2))
+                if key in seen or not in_bounds(lon,lat):
                     continue
-                seen.add((name,kind))
-                result.append(dict(id=identity,name=name,kind=kind,lon=lon,lat=lat,crs='EPSG:4326',source='local_osm'))
+                seen.add(key)
+                result.append(dict(id=identity,name=name,kind=kind,lon=lon,lat=lat,subtitle=subtitle,
+                                   crs='EPSG:4326',source='local_osm'))
                 if len(result)==limit:
                     break
         except sqlite3.Error:

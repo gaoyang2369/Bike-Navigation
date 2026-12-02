@@ -5,6 +5,7 @@ export interface Place {
   name: string;
   id?: string;
   kind?: string;
+  subtitle?: string;
 }
 export interface Trip {
   origin: Place | null;
@@ -25,6 +26,16 @@ export interface Route {
   analysis_params_version: string;
   name: string;
   geometry_wgs84: Coordinate[];
+  requested_points?: Place[];
+  snapped_waypoints?: Coordinate[];
+  snap_distances_m?: number[];
+  road_segments?: {
+    start_m: number;
+    end_m: number;
+    street_name: string | null;
+    road_class: string | null;
+    surface: string | null;
+  }[];
   cumulative_distance: number[];
   elevation_processed: (number | null)[];
   elevation_validity: string[];

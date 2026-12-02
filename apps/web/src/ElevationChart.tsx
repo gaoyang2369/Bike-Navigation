@@ -7,6 +7,7 @@ import {
   percent,
   readPoint,
   validRuns,
+  roadAt,
 } from "./model";
 
 export default function ElevationChart({
@@ -39,6 +40,9 @@ export default function ElevationChart({
   };
   return (
     <section className="profile" aria-label="海拔与地图联动">
+      <p className="road-readout" data-testid="road-readout">
+        {roadAt(route, index)}
+      </p>
       <div className="section-heading">
         <h3>沿途海拔</h3>
         <span>滑动曲线 · 查看沿线</span>

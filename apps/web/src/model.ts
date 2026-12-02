@@ -1,4 +1,62 @@
-import type { Route, Trip } from "./types";
+import type { Coordinate, Route, Trip } from "./types";
+
+export function routePins(trip: Trip, route?: Route) {
+  const points = route?.requested_points ?? [
+    trip.origin,
+    ...trip.waypoints,
+    trip.destination,
+  ];
+  return points.flatMap((point, i) =>
+    point
+      ? [
+          {
+            label: i === 0 ? "起" : i === points.length - 1 ? "终" : String(i),
+            kind:
+              i === 0
+                ? "origin"
+                : i === points.length - 1
+                  ? "destination"
+                  : "via",
+            original: [point.lon, point.lat] as Coordinate,
+            coordinate:
+              route?.snapped_waypoints?.[i] ??
+              ([point.lon, point.lat] as Coordinate),
+            distance: route?.snap_distances_m?.[i] ?? 0,
+          },
+        ]
+      : [],
+  );
+}
+
+export function roadAt(route: Route, index: number) {
+  const segments = route.road_segments ?? [],
+    distance = route.cumulative_distance[index];
+  let lo = 0,
+    hi = segments.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if (segments[mid].end_m <= distance) lo = mid + 1;
+    else hi = mid;
+  }
+  const s = segments[Math.min(lo, segments.length - 1)];
+  const labels: Record<string, string> = {
+    cycleway: "自行车道",
+    secondary: "二级道路",
+    tertiary: "三级道路",
+    primary: "主干道路",
+    residential: "居住区道路",
+    service: "服务道路",
+    path: "小径",
+    track: "机耕/林道",
+    footway: "步行道",
+    pedestrian: "步行街",
+    unclassified: "未分级道路",
+    bridleway: "马道",
+  };
+  if (!s || distance < s.start_m || distance > s.end_m)
+    return "未知道路 · 道路类型未知";
+  return `${s.street_name || "未知道路"} · ${labels[s.road_class ?? ""] || "道路类型未知"}`;
+}
 
 export const messages = {
   share: "已唤起系统分享，不代表已导入或发送到码表。",

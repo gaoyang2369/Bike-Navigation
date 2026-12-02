@@ -4,6 +4,19 @@
 
 ---
 
+## 2026-12-02 — M1-C 路线质量、吸附对齐与桌面优化
+
+- 在改模型/POI 前保存五组真实 v2 基线与图/PBF/索引归档；随后完成 v3 固定相同 O/D、v3 新 POI 两轮对比，共 35 候选 GPX 全部通过 XSD 与快照校验。详见 [量化表、最差样本与复现命令](../evidence/m1c-routing-quality.md) 和 [机器可读记录](../evidence/m1c-metrics.json)。
+- `sz-bike-access-v3`：未知路面 track/path/bridleway 权重 0.15；距离代价 180、明确自行车道 1.3、已知铺装常规城市道路 1.1。修正更具体 bicycle 许可优先级，释放 87 条、补禁 4 条，封禁总数 82,953 → 82,870。use_sidepath 73 条全部保留，缺少已映射辅道不作为放行主路证据。
+- 原始 OSM/DEM 未换源；高程算法保持 `m1-v0.2`。固定点第一/二/四/五组距离减少 12.62% / 3.69% / 11.62% / 2.30%。碧三路组 6.339 km、22.94% 未改善，track/path 实际为 0；高坡度附近是无名 unclassified / 未知路面，不能称已消除野路或 DEM 误差。新 POI 后第二组反而长 0.63%，已明确记录。
+- 主图钉改用当前候选 snapped_waypoints，>20 m 原选点连线与距离提示；紧凑 road_segments 米数区间穿过重采样仍可查询，地图/曲线同步路名与类型。POI v3 用 bbox 中心附近真实节点（不宣称入口），70,523 条，加入消歧副标题。新增清空重选与 details 自动滚动。
+- 同源 `/api/v1/tiles/{style}/{z}/{x}/{y}.png` 仅 cycle/osm、深圳 bbox、z10–18，明确 UA/Referer，7 天按需缓存、并发合并和错误不缓存；CyclOSM z16 1497.53 → 1.46 ms，OSM z17 2116.15 → 1.54 ms。只请求两张指定瓦片和复访；浏览器回归使用瓦片夹具，避免自动化批量访问公共服务。
+- 验证：76 pytest（1 条既有弃用警告）、23 Vitest、typecheck/build、5 浏览器场景、M1-B 同源三组/8 GPX 全过。新增浏览器检查实际图钉锚点与 Canvas 轨迹、吸附距离、HUD、详情可见性和清空；修复了清空仅消除选点但残留输入文本的问题。
+- 交付 `feat/m1c-routing-quality-and-alignment`，按用户授权提交并推送，不推 main。既有用户更新的阶段状态和 M1-C 任务书随本次交付；数据、图、SQLite、tile-cache、dist、node_modules 均不跟踪。
+- 下一步先桌面审阅路线、入口与无名路段；本轮不测手机/码表，不新增设备成功记录。日常 `.\.venv\Scripts\python.exe scripts/start_app.py`，现有本地数据已更新为 v3。
+
+---
+
 ## 2026-12-02 — M1-B 手机 Web 规划闭环交付
 
 - 基于已审阅 M1-A，完成 `apps/web/` React / TypeScript / Leaflet 全屏规划页：中文防抖搜索、地图起终点/途经点、定位拒绝退路、互换、三个实时规划快捷入口、Canvas 坡度分色与候选切换、移动抽屉、双向曲线、爬坡聚焦、末步版本一致 GPX 与渐进分享。

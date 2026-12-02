@@ -1,4 +1,4 @@
-# 骑向深圳 · M1-B
+# 骑向深圳 · M1-C
 
 Vite + React + TypeScript + Leaflet 手机规划页。所有搜索、算路、分析与 GPX 均请求同源 FastAPI；不含硬编码路线结果。
 
@@ -38,7 +38,7 @@ Vite 开发服务器将 `/api` 与 `/health` 代理至本机 8000。构建后的
 
 ## 底图
 
-默认 CyclOSM，可切换 OSM 标准。两者使用 WGS84 经纬度定位、Web Mercator 瓦片显示，无 GCJ-02 偏移。保留屏幕上的 OSM / CyclOSM / OSM France 署名，不做瓦片批量下载或离线缓存。
+默认 CyclOSM，可切换 OSM 标准。两者使用 WGS84 经纬度定位、Web Mercator 瓦片显示，无 GCJ-02 偏移。保留屏幕上的 OSM / CyclOSM / OSM France 署名。M1-C 通过同源 `/api/v1/tiles/` 按需缓存单张瓦片 7 天（深圳 z10–18），缓存位于 gitignored `data/processed/tile-cache/`；不提供批量预取或离线下载。首次新视野仍依赖外网，命中后从本机读取。
 
 CARTO 自 2026 年 9 月起要求 key，无 key 实测返回占位水印。因此 Carto 选项未配置时禁用，不影响其他底图。若需要启用，请本人在 [CARTO 官方页面](https://carto.com/basemaps/apikey/) 申请并确认适用条款，将 `VITE_CARTO_BASEMAP_KEY` 放入 gitignored 的 `apps/web/.env.local`，重新构建。它是浏览器可见的底图访问 key，应配置来源限制，不能填入服务端秘密。未开通付费服务；本次未验证带 key 的 Carto 瓦片。
 
@@ -46,10 +46,12 @@ CARTO 自 2026 年 9 月起要求 key，无 key 实测返回占位水印。因�
 
 - `App.tsx`：规划、候选、途经点与抽屉状态；请求取消和代次校验。
 - `SearchBox.tsx`：250 ms 防抖、中文候选和键盘选择。
-- `MapView.tsx`：Canvas 轨迹、坡度分色、地图选点、定位点与爬坡聚焦。
+- `MapView.tsx`：Canvas 轨迹、坡度分色、吸附图钉及原选点连线、路段 HUD、地图选点与爬坡聚焦。
 - `ElevationChart.tsx`：分段 SVG 曲线、触控/键盘读数，使用原路线点索引与地图双向同步。
 - `ExportControls.tsx`：校验 GPX 响应版本、拦截晚到下载、渐进文件分享。
 - `model.ts` / `types.ts` / `api.ts`：显示规则、契约与 HTTP 边界。
 - `*.test.ts(x)` / `browser/planner.spec.ts`：离线回归与真实浏览器链路。
 
-详细实测与限制见 [M1-B 验证记录](../../docs/evidence/m1b-verification.md)。
+桌面连续测试可用“清空重选”；搜索副标题辅助区分同名地点。鼠标悬停/点击路线或曲线可查看当前路段名与类型；>20 m 的吸附距离会提示，原点连线不是可骑路线。
+
+浏览器回归使用瓦片夹具，避免自动化缩放批量请求公共瓦片；路由/搜索/高程/GPX 仍使用真实本地服务。详细实测与限制见 [M1-C 验证记录](../../docs/evidence/m1c-routing-quality.md)，历史交付见 [M1-B 验证记录](../../docs/evidence/m1b-verification.md)。

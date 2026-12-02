@@ -12,6 +12,7 @@ import {
   messages,
   percent,
   planningReducer,
+  routePins,
 } from "./model";
 import SearchBox from "./SearchBox";
 import MapView from "./MapView";
@@ -54,6 +55,7 @@ export default function App() {
   const [notice, setNotice] = useState("");
   const [index, setIndex] = useState(0);
   const [climb, setClimb] = useState<Climb | null>(null);
+  const [searchReset, setSearchReset] = useState(0);
   const request = useRef(0),
     controller = useRef<AbortController | null>(null);
   const tripRef = useRef(trip);
@@ -231,12 +233,14 @@ export default function App() {
               <div className="locations">
                 <div className="location-fields">
                   <SearchBox
+                    key={`origin-${searchReset}`}
                     label="起点"
                     value={trip.origin}
                     onSelect={(p) => change({ ...trip, origin: p })}
                     onEdit={() => change({ ...tripRef.current, origin: null })}
                   />
                   <SearchBox
+                    key={`destination-${searchReset}`}
                     label="终点"
                     value={trip.destination}
                     onSelect={(p) => change({ ...trip, destination: p })}
@@ -290,6 +294,20 @@ export default function App() {
                 </ol>
               )}
               <div className="planner-actions">
+                <button
+                  className="clear-button"
+                  onClick={() => {
+                    change({ origin: null, destination: null, waypoints: [] });
+                    setSearchReset((n) => n + 1);
+                    setNotice("");
+                    setPoint(null);
+                    setIndex(0);
+                    setClimb(null);
+                    setExpanded(true);
+                  }}
+                >
+                  清空重选
+                </button>
                 <button
                   className="primary"
                   disabled={!canPlan(trip) || state.busy}
@@ -484,6 +502,14 @@ export default function App() {
                   </div>
                 </div>
                 <div className="badges">
+                  {routePins(trip, route)
+                    .filter((p) => p.distance > 20)
+                    .map((p) => (
+                      <span key={p.label}>
+                        {p.label}点已吸附至可骑道路，约 {Math.round(p.distance)}{" "}
+                        m
+                      </span>
+                    ))}
                   {route.summary.uncertain_distance_m > 0 && (
                     <span>
                       〰 {km(route.summary.uncertain_distance_m)} km
@@ -554,7 +580,23 @@ export default function App() {
                   identity={route.route_version_id}
                   disabled={!exportUrl(route, state.busy, state.dirty)}
                 />
-                <details className="route-details">
+                <details
+                  className="route-details"
+                  onToggle={(e) => {
+                    const el = e.currentTarget;
+                    if (el.open)
+                      requestAnimationFrame(() =>
+                        el.scrollIntoView({
+                          behavior: window.matchMedia(
+                            "(prefers-reduced-motion: reduce)",
+                          ).matches
+                            ? "auto"
+                            : "smooth",
+                          block: "nearest",
+                        }),
+                      );
+                  }}
+                >
                   <summary>数据来源、路线版本与导入说明</summary>
                   <p>{route.source.attribution}</p>
                   <p>

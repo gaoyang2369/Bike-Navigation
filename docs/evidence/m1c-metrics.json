@@ -1,0 +1,1341 @@
+[
+  {
+    "label": "v2",
+    "measured_at": "2026-12-02T06:21:13.352684+00:00",
+    "cases": [
+      {
+        "case": "M1C-01",
+        "names": [
+          "深圳湾公园",
+          "莲花山公园"
+        ],
+        "points": [
+          {
+            "id": "relation/8133384",
+            "name": "深圳湾公园",
+            "kind": "park",
+            "lon": 113.9390097,
+            "lat": 22.4850546,
+            "crs": "EPSG:4326",
+            "source": "local_osm"
+          },
+          {
+            "id": "way/41281446",
+            "name": "莲花山公园",
+            "kind": "park",
+            "lon": 114.0579596,
+            "lat": 22.5620244,
+            "crs": "EPSG:4326",
+            "source": "local_osm"
+          }
+        ],
+        "status": "PASS",
+        "candidates": [
+          {
+            "route_version_id": "v1-80626847211cd1005257c515",
+            "summary": {
+              "distance_m": 23150.095512609525,
+              "known_ascent_m": 229.40890220978213,
+              "known_descent_m": 203.0609445556504,
+              "uncertain_distance_m": 823.8730652903888,
+              "steepest_100m": 19.421423011355934,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "track_path_fraction": 0.0001935372172907183,
+            "snap_distances_m": [
+              23.473793368782044,
+              8.897428316395958
+            ],
+            "structure_segments": 11,
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 1739,
+            "gpx_bytes": 120903,
+            "omitted_ele": 89,
+            "gpx_sha256": "b88a2a6dab60208bddc275f6be245d2a16179f412e3c98a81a93ce49598d7bad"
+          },
+          {
+            "route_version_id": "v1-502c168b8169a5cdfa3dbf42",
+            "summary": {
+              "distance_m": 20227.84722087804,
+              "known_ascent_m": 160.39035934380124,
+              "known_descent_m": 142.38298030211814,
+              "uncertain_distance_m": 1010.151032980588,
+              "steepest_100m": 12.025006362174043,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "track_path_fraction": 0.00022149688083961653,
+            "snap_distances_m": [
+              23.473793368782044,
+              8.897428316395958
+            ],
+            "structure_segments": 7,
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 1436,
+            "gpx_bytes": 99206,
+            "omitted_ele": 104,
+            "gpx_sha256": "16c066db18a5792130e2a17d1074adc06cea14ebb8808a65c1f58eb1703aca6d"
+          },
+          {
+            "route_version_id": "v1-862862ac7e5c0da13769dcb6",
+            "summary": {
+              "distance_m": 20014.87159876818,
+              "known_ascent_m": 162.37375356469838,
+              "known_descent_m": 140.02837088760873,
+              "uncertain_distance_m": 882.2297027153255,
+              "steepest_100m": 11.750186602274578,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "track_path_fraction": 0.0002238538000813625,
+            "snap_distances_m": [
+              23.473793368782044,
+              8.897428316395958
+            ],
+            "structure_segments": 6,
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 1417,
+            "gpx_bytes": 97978,
+            "omitted_ele": 96,
+            "gpx_sha256": "dab00913e8deaf365d89fe77472af982c7d977a3c9c3ef04503f388e13c060f9"
+          }
+        ]
+      },
+      {
+        "case": "M1C-02",
+        "names": [
+          "莲花山公园",
+          "梧桐山社区"
+        ],
+        "points": [
+          {
+            "id": "way/41281446",
+            "name": "莲花山公园",
+            "kind": "park",
+            "lon": 114.0579596,
+            "lat": 22.5620244,
+            "crs": "EPSG:4326",
+            "source": "local_osm"
+          },
+          {
+            "id": "node/7090396472",
+            "name": "梧桐山社区",
+            "kind": "place",
+            "lon": 114.1880499,
+            "lat": 22.5938264,
+            "crs": "EPSG:4326",
+            "source": "local_osm"
+          }
+        ],
+        "status": "PASS",
+        "candidates": [
+          {
+            "route_version_id": "v1-bf8565a7b0afc7e91491c2c9",
+            "summary": {
+              "distance_m": 23443.66449886262,
+              "known_ascent_m": 376.63049265793984,
+              "known_descent_m": 363.51095971506464,
+              "uncertain_distance_m": 2370.00266611515,
+              "steepest_100m": 15.100314776062653,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "track_path_fraction": 0.0,
+            "snap_distances_m": [
+              8.897428316395958,
+              6.5053736608699095
+            ],
+            "structure_segments": 5,
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 1711,
+            "gpx_bytes": 118015,
+            "omitted_ele": 168,
+            "gpx_sha256": "8a17dd09237fb8d67b381a1062208711a81389e21f5a2f68935081f82f44292a"
+          },
+          {
+            "route_version_id": "v1-238b78096b4783ce36738846",
+            "summary": {
+              "distance_m": 22314.01287891942,
+              "known_ascent_m": 374.19384925933105,
+              "known_descent_m": 321.9759126231784,
+              "uncertain_distance_m": 471.1370133186618,
+              "steepest_100m": 17.61825736363729,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "track_path_fraction": 0.0,
+            "snap_distances_m": [
+              8.897428316395958,
+              6.5053736608699095
+            ],
+            "structure_segments": 12,
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 1534,
+            "gpx_bytes": 108407,
+            "omitted_ele": 45,
+            "gpx_sha256": "1a50e44b7317e144b84c87afcf264bb4424df4a4fd3dd05d02fe5ce03cc89d14"
+          },
+          {
+            "route_version_id": "v1-cd00b6a73adbe80ebc54d2d3",
+            "summary": {
+              "distance_m": 24658.61035081766,
+              "known_ascent_m": 446.04909857953203,
+              "known_descent_m": 394.3604334800578,
+              "uncertain_distance_m": 904.5042522592342,
+              "steepest_100m": 20.012579963320782,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "track_path_fraction": 0.00018328129497988704,
+            "snap_distances_m": [
+              8.897428316395958,
+              6.5053736608699095
+            ],
+            "structure_segments": 6,
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 1815,
+            "gpx_bytes": 127606,
+            "omitted_ele": 71,
+            "gpx_sha256": "dbb7485ffdc5e5f3425949edffec157d400a5c1cb74df5d27d5a1dc8ba0f5c72"
+          }
+        ]
+      },
+      {
+        "case": "M1C-03",
+        "names": [
+          "碧三路",
+          "盐三路"
+        ],
+        "points": [
+          {
+            "id": "way/1034098626",
+            "name": "碧三路",
+            "kind": "road",
+            "lon": 114.275178,
+            "lat": 22.6624235,
+            "crs": "EPSG:4326",
+            "source": "local_osm"
+          },
+          {
+            "id": "way/1255188632",
+            "name": "盐三路",
+            "kind": "road",
+            "lon": 114.2785927,
+            "lat": 22.632244,
+            "crs": "EPSG:4326",
+            "source": "local_osm"
+          }
+        ],
+        "status": "PASS",
+        "candidates": [
+          {
+            "route_version_id": "v1-4c5c26a8c74d6071bf84c997",
+            "summary": {
+              "distance_m": 6339.102227150292,
+              "known_ascent_m": 269.4909975439955,
+              "known_descent_m": 43.24080337590466,
+              "uncertain_distance_m": 286.4322619893163,
+              "steepest_100m": 22.93787260145933,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "track_path_fraction": 0.0,
+            "snap_distances_m": [
+              0.05536965961098339,
+              0.03083944936265504
+            ],
+            "structure_segments": 5,
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 517,
+            "gpx_bytes": 36917,
+            "omitted_ele": 33,
+            "gpx_sha256": "905de754184419640129e0ef2172bc7d58783db82ac854d4784ffad5b39dc9f7"
+          },
+          {
+            "route_version_id": "v1-59487d204c73c26c9d947dfa",
+            "summary": {
+              "distance_m": 5933.877570604983,
+              "known_ascent_m": 234.17283175910188,
+              "known_descent_m": 18.45957841419036,
+              "uncertain_distance_m": 750.0138710472988,
+              "steepest_100m": 14.138421291522832,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "track_path_fraction": 0.0,
+            "snap_distances_m": [
+              0.05536965961098339,
+              0.03083944936265504
+            ],
+            "structure_segments": 7,
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 499,
+            "gpx_bytes": 34875,
+            "omitted_ele": 64,
+            "gpx_sha256": "8ab9ffbc26447adcb342d9dd1225eb0672b98d1c8c4cb6cfc35e97436497fe4f"
+          }
+        ]
+      },
+      {
+        "case": "M1C-04",
+        "names": [
+          "市民中心",
+          "深圳湾公园"
+        ],
+        "points": [
+          {
+            "id": "node/6715085279",
+            "name": "市民中心",
+            "kind": "station",
+            "lon": 114.0567044,
+            "lat": 22.5433288,
+            "crs": "EPSG:4326",
+            "source": "local_osm"
+          },
+          {
+            "id": "relation/8133384",
+            "name": "深圳湾公园",
+            "kind": "park",
+            "lon": 113.9390097,
+            "lat": 22.4850546,
+            "crs": "EPSG:4326",
+            "source": "local_osm"
+          }
+        ],
+        "status": "PASS",
+        "candidates": [
+          {
+            "route_version_id": "v1-b4fc930e189db574ceb1af3f",
+            "summary": {
+              "distance_m": 21483.58982044908,
+              "known_ascent_m": 167.0223339668815,
+              "known_descent_m": 163.4413763134908,
+              "uncertain_distance_m": 1313.4145671900812,
+              "steepest_100m": 15.24918873482923,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "track_path_fraction": 0.00020855011210739206,
+            "snap_distances_m": [
+              39.80508438089314,
+              23.473793368782044
+            ],
+            "structure_segments": 10,
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 1584,
+            "gpx_bytes": 109420,
+            "omitted_ele": 105,
+            "gpx_sha256": "9ecb2effd1c69e000dd8139070f34e93e1db755a8d9e18fcb0eb5a20fdc27944"
+          },
+          {
+            "route_version_id": "v1-c59293cb5bf46bca60ce6b53",
+            "summary": {
+              "distance_m": 18986.82518422117,
+              "known_ascent_m": 109.9826450871024,
+              "known_descent_m": 109.467282361731,
+              "uncertain_distance_m": 811.7335184852668,
+              "steepest_100m": 6.727575448076699,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "track_path_fraction": 0.00023597442026523124,
+            "snap_distances_m": [
+              39.80508438089314,
+              23.473793368782044
+            ],
+            "structure_segments": 6,
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 1404,
+            "gpx_bytes": 97139,
+            "omitted_ele": 90,
+            "gpx_sha256": "8128c82ea6b29d6c7468a93523985f5040191d62a6b0e2b10c8b7e28ae2aa8a0"
+          },
+          {
+            "route_version_id": "v1-3c00d14cac87c35a99dcb126",
+            "summary": {
+              "distance_m": 19417.82932943546,
+              "known_ascent_m": 125.70539309655717,
+              "known_descent_m": 109.64015036664529,
+              "uncertain_distance_m": 1063.3027446937517,
+              "steepest_100m": 6.727575448076699,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "track_path_fraction": 0.016152926145305512,
+            "snap_distances_m": [
+              39.80508438089314,
+              23.473793368782044
+            ],
+            "structure_segments": 8,
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 1331,
+            "gpx_bytes": 91699,
+            "omitted_ele": 107,
+            "gpx_sha256": "3673642db25f0a041f7197846ef82a6e19cf6572bd5a3a579dbe8f1a3464a030"
+          }
+        ]
+      },
+      {
+        "case": "M1C-05",
+        "names": [
+          "大沙河生态长廊",
+          "莲花山公园"
+        ],
+        "points": [
+          {
+            "id": "relation/15626532",
+            "name": "大沙河生态长廊",
+            "kind": "park",
+            "lon": 113.9679465,
+            "lat": 22.5939378,
+            "crs": "EPSG:4326",
+            "source": "local_osm"
+          },
+          {
+            "id": "way/41281446",
+            "name": "莲花山公园",
+            "kind": "park",
+            "lon": 114.0579596,
+            "lat": 22.5620244,
+            "crs": "EPSG:4326",
+            "source": "local_osm"
+          }
+        ],
+        "status": "PASS",
+        "candidates": [
+          {
+            "route_version_id": "v1-c7bf85527bad92c66fbb2a99",
+            "summary": {
+              "distance_m": 16356.775639385472,
+              "known_ascent_m": 303.1956994807394,
+              "known_descent_m": 303.8802487987805,
+              "uncertain_distance_m": 157.08910938749386,
+              "steepest_100m": 17.79265541227784,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "track_path_fraction": 0.0,
+            "snap_distances_m": [
+              3.6824105699976784,
+              8.897428316395958
+            ],
+            "structure_segments": 3,
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 1302,
+            "gpx_bytes": 93243,
+            "omitted_ele": 12,
+            "gpx_sha256": "5dc6a25ec3256fcf2731bdf0aeeeb5820919723e578a967092069c16622a5173"
+          }
+        ]
+      }
+    ],
+    "access_policy": "sz-bike-access-v2",
+    "source_sha256": "388cf8cb35caf6bc6135dcaafa1d48953b5ef793b7ba16f4b5b3813df4c64956",
+    "graph_inputs": {
+      "data/processed/shenzhen-bike.osm.pbf": "bdf1bc07bb2429adf52aded012c3e89b843e28d634766625b96164eb7b127e8d",
+      "services/routing/config.yml": "cf8c024b5b4bbb58d5248f2f9edf1000f999ee893c4a11181efb0c072f572c41",
+      "services/routing/custom_models/shenzhen_bike.json": "08fa9b69b833700bfa8ad64767adee437206782493579575f789fac2459d06f7"
+    }
+  },
+  {
+    "label": "v3-fixed",
+    "measured_at": "2026-12-02T06:26:57.629924+00:00",
+    "cases": [
+      {
+        "case": "M1C-01",
+        "names": [
+          "深圳湾公园",
+          "莲花山公园"
+        ],
+        "points": [
+          {
+            "id": "relation/8133384",
+            "name": "深圳湾公园",
+            "kind": "park",
+            "lon": 113.9390097,
+            "lat": 22.4850546,
+            "crs": "EPSG:4326",
+            "source": "local_osm"
+          },
+          {
+            "id": "way/41281446",
+            "name": "莲花山公园",
+            "kind": "park",
+            "lon": 114.0579596,
+            "lat": 22.5620244,
+            "crs": "EPSG:4326",
+            "source": "local_osm"
+          }
+        ],
+        "status": "PASS",
+        "candidates": [
+          {
+            "route_version_id": "v1-5d3ee7db780775748b28faa5",
+            "summary": {
+              "distance_m": 20227.84722087804,
+              "known_ascent_m": 160.39035934380124,
+              "known_descent_m": 142.38298030211814,
+              "uncertain_distance_m": 1010.151032980588,
+              "steepest_100m": 12.025006362174043,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "track_path_fraction": 0.00022149688083961653,
+            "snap_distances_m": [
+              23.473793368782044,
+              8.897428316395958
+            ],
+            "structure_segments": 7,
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 1436,
+            "gpx_bytes": 99206,
+            "omitted_ele": 104,
+            "gpx_sha256": "26ca1d4505a8b3257349121ed58b283f892908dde3dbd1b345e175d5c95676e3"
+          },
+          {
+            "route_version_id": "v1-e2357adf8fbe9091d97dbad7",
+            "summary": {
+              "distance_m": 22461.474570865703,
+              "known_ascent_m": 221.61795398013243,
+              "known_descent_m": 195.55189583119207,
+              "uncertain_distance_m": 823.8730652903888,
+              "steepest_100m": 19.421423011355934,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "track_path_fraction": 0.00019947065591749836,
+            "snap_distances_m": [
+              23.473793368782044,
+              8.897428316395958
+            ],
+            "structure_segments": 11,
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 1671,
+            "gpx_bytes": 116070,
+            "omitted_ele": 89,
+            "gpx_sha256": "b7de137e5884bd84116cdc119bbdecaa35b0140647416f1db25ddfd3df890eb9"
+          }
+        ]
+      },
+      {
+        "case": "M1C-02",
+        "names": [
+          "莲花山公园",
+          "梧桐山社区"
+        ],
+        "points": [
+          {
+            "id": "way/41281446",
+            "name": "莲花山公园",
+            "kind": "park",
+            "lon": 114.0579596,
+            "lat": 22.5620244,
+            "crs": "EPSG:4326",
+            "source": "local_osm"
+          },
+          {
+            "id": "node/7090396472",
+            "name": "梧桐山社区",
+            "kind": "place",
+            "lon": 114.1880499,
+            "lat": 22.5938264,
+            "crs": "EPSG:4326",
+            "source": "local_osm"
+          }
+        ],
+        "status": "PASS",
+        "candidates": [
+          {
+            "route_version_id": "v1-927a1791bada36f33d85c341",
+            "summary": {
+              "distance_m": 22578.608432026587,
+              "known_ascent_m": 381.5801567692089,
+              "known_descent_m": 366.9571114155465,
+              "uncertain_distance_m": 2711.2818848406378,
+              "steepest_100m": 15.230694686034958,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "track_path_fraction": 0.0,
+            "snap_distances_m": [
+              8.897428316395958,
+              6.5053736608699095
+            ],
+            "structure_segments": 11,
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 1675,
+            "gpx_bytes": 114770,
+            "omitted_ele": 197,
+            "gpx_sha256": "78cb909545a522c8ce8b9037e6110d5624aff86a61b62c92e52a3721230b7f8a"
+          },
+          {
+            "route_version_id": "v1-7bea4be15c153cd9d58f9237",
+            "summary": {
+              "distance_m": 21995.62780701134,
+              "known_ascent_m": 359.29406947050603,
+              "known_descent_m": 307.5718626531516,
+              "uncertain_distance_m": 471.1370133186618,
+              "steepest_100m": 18.035152753194176,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "track_path_fraction": 0.0,
+            "snap_distances_m": [
+              8.897428316395958,
+              6.5053736608699095
+            ],
+            "structure_segments": 12,
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 1516,
+            "gpx_bytes": 107177,
+            "omitted_ele": 43,
+            "gpx_sha256": "0f86a518edea3ff7e095b18731061e889ac9f8eaa542b464cd332306b859192e"
+          },
+          {
+            "route_version_id": "v1-5346c3f249c17f2c93477610",
+            "summary": {
+              "distance_m": 24658.61035081766,
+              "known_ascent_m": 446.04909857953203,
+              "known_descent_m": 394.3604334800578,
+              "uncertain_distance_m": 904.5042522592342,
+              "steepest_100m": 20.012579963320782,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "track_path_fraction": 0.00018328129497988704,
+            "snap_distances_m": [
+              8.897428316395958,
+              6.5053736608699095
+            ],
+            "structure_segments": 6,
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 1815,
+            "gpx_bytes": 127606,
+            "omitted_ele": 71,
+            "gpx_sha256": "5d9dfc2308030be435f87103cf52586f922ae55d55de1563b06ae46d0a28f176"
+          }
+        ]
+      },
+      {
+        "case": "M1C-03",
+        "names": [
+          "碧三路",
+          "盐三路"
+        ],
+        "points": [
+          {
+            "id": "way/1034098626",
+            "name": "碧三路",
+            "kind": "road",
+            "lon": 114.275178,
+            "lat": 22.6624235,
+            "crs": "EPSG:4326",
+            "source": "local_osm"
+          },
+          {
+            "id": "way/1255188632",
+            "name": "盐三路",
+            "kind": "road",
+            "lon": 114.2785927,
+            "lat": 22.632244,
+            "crs": "EPSG:4326",
+            "source": "local_osm"
+          }
+        ],
+        "status": "PASS",
+        "candidates": [
+          {
+            "route_version_id": "v1-bd43f288fcbe057392a15c5b",
+            "summary": {
+              "distance_m": 6339.102227150292,
+              "known_ascent_m": 269.4909975439955,
+              "known_descent_m": 43.24080337590466,
+              "uncertain_distance_m": 286.4322619893163,
+              "steepest_100m": 22.93787260145933,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "track_path_fraction": 0.0,
+            "snap_distances_m": [
+              0.05536965961098339,
+              0.03083944936265504
+            ],
+            "structure_segments": 5,
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 517,
+            "gpx_bytes": 36917,
+            "omitted_ele": 33,
+            "gpx_sha256": "981eb51f7bb97cb5ee63f5d52e525c54c4e8cf80959d5ddc19f6b35419063d62"
+          },
+          {
+            "route_version_id": "v1-0ab12bea06139bbcc65a95ae",
+            "summary": {
+              "distance_m": 5933.877570604983,
+              "known_ascent_m": 234.17283175910188,
+              "known_descent_m": 18.45957841419036,
+              "uncertain_distance_m": 750.0138710472988,
+              "steepest_100m": 14.138421291522832,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "track_path_fraction": 0.0,
+            "snap_distances_m": [
+              0.05536965961098339,
+              0.03083944936265504
+            ],
+            "structure_segments": 7,
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 499,
+            "gpx_bytes": 34875,
+            "omitted_ele": 64,
+            "gpx_sha256": "5f24e0f9e83648a7c62271205a2f59304f9a9cc2fdf8148bcaa5f45bd4fd7084"
+          }
+        ]
+      },
+      {
+        "case": "M1C-04",
+        "names": [
+          "市民中心",
+          "深圳湾公园"
+        ],
+        "points": [
+          {
+            "id": "node/6715085279",
+            "name": "市民中心",
+            "kind": "station",
+            "lon": 114.0567044,
+            "lat": 22.5433288,
+            "crs": "EPSG:4326",
+            "source": "local_osm"
+          },
+          {
+            "id": "relation/8133384",
+            "name": "深圳湾公园",
+            "kind": "park",
+            "lon": 113.9390097,
+            "lat": 22.4850546,
+            "crs": "EPSG:4326",
+            "source": "local_osm"
+          }
+        ],
+        "status": "PASS",
+        "candidates": [
+          {
+            "route_version_id": "v1-7bbb0e95757a76435fe7647c",
+            "summary": {
+              "distance_m": 18986.82518422117,
+              "known_ascent_m": 109.9826450871024,
+              "known_descent_m": 109.467282361731,
+              "uncertain_distance_m": 811.7335184852668,
+              "steepest_100m": 6.727575448076699,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "track_path_fraction": 0.00023597442026523124,
+            "snap_distances_m": [
+              39.80508438089314,
+              23.473793368782044
+            ],
+            "structure_segments": 6,
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 1404,
+            "gpx_bytes": 97139,
+            "omitted_ele": 90,
+            "gpx_sha256": "9c09e4844deeb6924a621c4daa1d6ec5e7ec9cc6705bd49783245b5f8b0a2a6a"
+          },
+          {
+            "route_version_id": "v1-e7c03c736e85a5ddc71ca4cf",
+            "summary": {
+              "distance_m": 21321.93205234713,
+              "known_ascent_m": 193.0885662933191,
+              "known_descent_m": 185.77219422241998,
+              "uncertain_distance_m": 1399.2903474221046,
+              "steepest_100m": 20.2178882139035,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "track_path_fraction": 0.00021013128897156752,
+            "snap_distances_m": [
+              39.80508438089314,
+              23.473793368782044
+            ],
+            "structure_segments": 12,
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 1594,
+            "gpx_bytes": 109922,
+            "omitted_ele": 115,
+            "gpx_sha256": "71352d128d592696795034c9d6d9f809234f0022961b56635d91b3fb51647703"
+          }
+        ]
+      },
+      {
+        "case": "M1C-05",
+        "names": [
+          "大沙河生态长廊",
+          "莲花山公园"
+        ],
+        "points": [
+          {
+            "id": "relation/15626532",
+            "name": "大沙河生态长廊",
+            "kind": "park",
+            "lon": 113.9679465,
+            "lat": 22.5939378,
+            "crs": "EPSG:4326",
+            "source": "local_osm"
+          },
+          {
+            "id": "way/41281446",
+            "name": "莲花山公园",
+            "kind": "park",
+            "lon": 114.0579596,
+            "lat": 22.5620244,
+            "crs": "EPSG:4326",
+            "source": "local_osm"
+          }
+        ],
+        "status": "PASS",
+        "candidates": [
+          {
+            "route_version_id": "v1-da9ee7b09acc2afa7f0dc47f",
+            "summary": {
+              "distance_m": 15981.319079645908,
+              "known_ascent_m": 313.46402372394,
+              "known_descent_m": 313.86928471826076,
+              "uncertain_distance_m": 154.9108021869456,
+              "steepest_100m": 17.251580556233733,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "track_path_fraction": 0.0,
+            "snap_distances_m": [
+              3.6824105699976784,
+              8.897428316395958
+            ],
+            "structure_segments": 3,
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 1254,
+            "gpx_bytes": 89834,
+            "omitted_ele": 12,
+            "gpx_sha256": "7bb520f2ed7aa331f39e926cba675b48b36e37cba5d3b6f50c6ddb8144982e3c"
+          }
+        ]
+      }
+    ],
+    "access_policy": "sz-bike-access-v3",
+    "source_sha256": "388cf8cb35caf6bc6135dcaafa1d48953b5ef793b7ba16f4b5b3813df4c64956",
+    "graph_inputs": {
+      "data/processed/shenzhen-bike.osm.pbf": "ca9b277f063da7a4c6f503fbbc3dc59b0d719eec32a28dc372252b570e455543",
+      "services/routing/config.yml": "85e6687bc661764149626f8ae33bf03cbc0c0b35f1a1e5768bcc4bc83446c671",
+      "services/routing/custom_models/shenzhen_bike.json": "1a0ae9a1607ce66bda3ec3478eba6699f2c90dbd69c4834d8abfb39602db355e"
+    }
+  },
+  {
+    "label": "v3",
+    "measured_at": "2026-12-02T06:27:03.275985+00:00",
+    "cases": [
+      {
+        "case": "M1C-01",
+        "names": [
+          "深圳湾公园",
+          "莲花山公园"
+        ],
+        "points": [
+          {
+            "id": "relation/8133384",
+            "name": "深圳湾公园",
+            "kind": "park",
+            "lon": 113.9494799,
+            "lat": 22.5014747,
+            "subtitle": "Shenzhen Bay Park",
+            "crs": "EPSG:4326",
+            "source": "local_osm"
+          },
+          {
+            "id": "way/41281446",
+            "name": "莲花山公园",
+            "kind": "park",
+            "lon": 114.0524184,
+            "lat": 22.5515208,
+            "subtitle": "红荔路 · Lianhuashan Park",
+            "crs": "EPSG:4326",
+            "source": "local_osm"
+          }
+        ],
+        "status": "PASS",
+        "candidates": [
+          {
+            "route_version_id": "v1-af21df9665138651e6c256cd",
+            "summary": {
+              "distance_m": 19455.830621171055,
+              "known_ascent_m": 183.0121037484635,
+              "known_descent_m": 173.82926979727216,
+              "uncertain_distance_m": 816.9061498618403,
+              "steepest_100m": 19.01740758944075,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "track_path_fraction": 0.00023028598227252967,
+            "snap_distances_m": [
+              47.442634827627906,
+              16.922847251302002
+            ],
+            "structure_segments": 11,
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 1440,
+            "gpx_bytes": 100017,
+            "omitted_ele": 84,
+            "gpx_sha256": "3e0fbf95b8bfc8a3a84ecc36fc3db1c10d5c2e13efdf8b9013990cd754a253bb"
+          },
+          {
+            "route_version_id": "v1-53d74257f2a960394fa84038",
+            "summary": {
+              "distance_m": 17541.842696999203,
+              "known_ascent_m": 115.26909904342796,
+              "known_descent_m": 110.79377258552447,
+              "uncertain_distance_m": 1037.747281399077,
+              "steepest_100m": 6.314151551988389,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "track_path_fraction": 0.0002554124525521357,
+            "snap_distances_m": [
+              47.442634827627906,
+              16.922847251302002
+            ],
+            "structure_segments": 8,
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 1210,
+            "gpx_bytes": 83467,
+            "omitted_ele": 101,
+            "gpx_sha256": "b9b79fef6d3349c5966c389c2fa3882b614f59dc27d89371c98c89c50e3c228a"
+          },
+          {
+            "route_version_id": "v1-32d9dd481c72d7acb0147938",
+            "summary": {
+              "distance_m": 17328.867074889335,
+              "known_ascent_m": 109.52118734627489,
+              "known_descent_m": 101.92937813779665,
+              "uncertain_distance_m": 909.8259511338147,
+              "steepest_100m": 7.533788272312709,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "track_path_fraction": 0.0002585515282771566,
+            "snap_distances_m": [
+              47.442634827627906,
+              16.922847251302002
+            ],
+            "structure_segments": 7,
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 1192,
+            "gpx_bytes": 82288,
+            "omitted_ele": 94,
+            "gpx_sha256": "f7c0a31af6908b6a1b4f90afc23162333f9b3f12232e0961204e9ee17f221a19"
+          }
+        ]
+      },
+      {
+        "case": "M1C-02",
+        "names": [
+          "莲花山公园",
+          "梧桐山社区"
+        ],
+        "points": [
+          {
+            "id": "way/41281446",
+            "name": "莲花山公园",
+            "kind": "park",
+            "lon": 114.0524184,
+            "lat": 22.5515208,
+            "subtitle": "红荔路 · Lianhuashan Park",
+            "crs": "EPSG:4326",
+            "source": "local_osm"
+          },
+          {
+            "id": "node/7090396472",
+            "name": "梧桐山社区",
+            "kind": "place",
+            "lon": 114.1880499,
+            "lat": 22.5938264,
+            "subtitle": "Wutong Shan",
+            "crs": "EPSG:4326",
+            "source": "local_osm"
+          }
+        ],
+        "status": "PASS",
+        "candidates": [
+          {
+            "route_version_id": "v1-da56207e9f572bf7194b60a3",
+            "summary": {
+              "distance_m": 23592.473494562866,
+              "known_ascent_m": 369.84071161581045,
+              "known_descent_m": 341.6238563645891,
+              "uncertain_distance_m": 2429.568015921808,
+              "steepest_100m": 15.026506448720959,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "track_path_fraction": 0.0,
+            "snap_distances_m": [
+              16.922847251302002,
+              6.5053736608699095
+            ],
+            "structure_segments": 6,
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 1703,
+            "gpx_bytes": 117316,
+            "omitted_ele": 172,
+            "gpx_sha256": "8c0daf67fa3fbcd14940d777183f9a4a568b2e69928e1071fc97a33a3ea6cccc"
+          },
+          {
+            "route_version_id": "v1-a072a67dbfe905d0f97d2904",
+            "summary": {
+              "distance_m": 24807.419346517905,
+              "known_ascent_m": 437.3514394707838,
+              "known_descent_m": 371.20894625118115,
+              "uncertain_distance_m": 964.0696020658887,
+              "steepest_100m": 19.13325627644857,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "track_path_fraction": 0.0001821818696404099,
+            "snap_distances_m": [
+              16.922847251302002,
+              6.5053736608699095
+            ],
+            "structure_segments": 7,
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 1807,
+            "gpx_bytes": 126904,
+            "omitted_ele": 75,
+            "gpx_sha256": "2e76b16ba06d9a48ca071534c5477842a3bb704d7844e95b72bc95ffef10bf4e"
+          },
+          {
+            "route_version_id": "v1-5b943c55e5ed003a40ccefe0",
+            "summary": {
+              "distance_m": 24608.118340341483,
+              "known_ascent_m": 415.9495793794272,
+              "known_descent_m": 372.15316938875327,
+              "uncertain_distance_m": 470.55896711465164,
+              "steepest_100m": 20.012579963320782,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "track_path_fraction": 0.0,
+            "snap_distances_m": [
+              16.922847251302002,
+              6.5053736608699095
+            ],
+            "structure_segments": 9,
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 1772,
+            "gpx_bytes": 125212,
+            "omitted_ele": 37,
+            "gpx_sha256": "a391e3bd10ff853982ce456eb353fb5f2e94af1fdddcfb2e686d293caefb0d7d"
+          }
+        ]
+      },
+      {
+        "case": "M1C-03",
+        "names": [
+          "碧三路",
+          "盐三路"
+        ],
+        "points": [
+          {
+            "id": "way/1034098626",
+            "name": "碧三路",
+            "kind": "road",
+            "lon": 114.275178,
+            "lat": 22.6624235,
+            "subtitle": "Bisan Road",
+            "crs": "EPSG:4326",
+            "source": "local_osm"
+          },
+          {
+            "id": "way/1255188632",
+            "name": "盐三路",
+            "kind": "road",
+            "lon": 114.2785927,
+            "lat": 22.632244,
+            "subtitle": "位置 114.279°E, 22.632°N",
+            "crs": "EPSG:4326",
+            "source": "local_osm"
+          }
+        ],
+        "status": "PASS",
+        "candidates": [
+          {
+            "route_version_id": "v1-bbce83a89e70c68e9f085d3b",
+            "summary": {
+              "distance_m": 6339.102227150292,
+              "known_ascent_m": 269.4909975439955,
+              "known_descent_m": 43.24080337590466,
+              "uncertain_distance_m": 286.4322619893163,
+              "steepest_100m": 22.93787260145933,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "track_path_fraction": 0.0,
+            "snap_distances_m": [
+              0.05536965961098339,
+              0.03083944936265504
+            ],
+            "structure_segments": 5,
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 517,
+            "gpx_bytes": 36917,
+            "omitted_ele": 33,
+            "gpx_sha256": "e3514a8af28c0f5d739e878a7dd00556ce41b515beb852f2c977c8cddf06c8e1"
+          },
+          {
+            "route_version_id": "v1-ce05d4cda8d72206e339157e",
+            "summary": {
+              "distance_m": 5933.877570604983,
+              "known_ascent_m": 234.17283175910188,
+              "known_descent_m": 18.45957841419036,
+              "uncertain_distance_m": 750.0138710472988,
+              "steepest_100m": 14.138421291522832,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "track_path_fraction": 0.0,
+            "snap_distances_m": [
+              0.05536965961098339,
+              0.03083944936265504
+            ],
+            "structure_segments": 7,
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 499,
+            "gpx_bytes": 34875,
+            "omitted_ele": 64,
+            "gpx_sha256": "2ac3e9040977a423e15fbea9a18483537fc70896e3220fbb7be5b50cc71bd903"
+          }
+        ]
+      },
+      {
+        "case": "M1C-04",
+        "names": [
+          "市民中心",
+          "深圳湾公园"
+        ],
+        "points": [
+          {
+            "id": "node/6715085279",
+            "name": "市民中心",
+            "kind": "station",
+            "lon": 114.0567044,
+            "lat": 22.5433288,
+            "subtitle": "Civic Center",
+            "crs": "EPSG:4326",
+            "source": "local_osm"
+          },
+          {
+            "id": "relation/8133384",
+            "name": "深圳湾公园",
+            "kind": "park",
+            "lon": 113.9494799,
+            "lat": 22.5014747,
+            "subtitle": "Shenzhen Bay Park",
+            "crs": "EPSG:4326",
+            "source": "local_osm"
+          }
+        ],
+        "status": "PASS",
+        "candidates": [
+          {
+            "route_version_id": "v1-b40126f08cf48bbfdccf5f4d",
+            "summary": {
+              "distance_m": 16304.464367548915,
+              "known_ascent_m": 99.24635472429395,
+              "known_descent_m": 100.21764924941773,
+              "uncertain_distance_m": 725.8619991997507,
+              "steepest_100m": 6.727575448076699,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "track_path_fraction": 0.000274796213142783,
+            "snap_distances_m": [
+              39.80508438089314,
+              47.442634827627906
+            ],
+            "structure_segments": 5,
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 1172,
+            "gpx_bytes": 81152,
+            "omitted_ele": 79,
+            "gpx_sha256": "4bdf1c182137b704c02afd5b7a032a83d78f8f4c5cfc603fb0b1b5114cbdb388"
+          },
+          {
+            "route_version_id": "v1-c9e2854d5c8605ab7246a502",
+            "summary": {
+              "distance_m": 18639.571235674874,
+              "known_ascent_m": 182.46382755637174,
+              "known_descent_m": 177.56025557234173,
+              "uncertain_distance_m": 1313.4188281365884,
+              "steepest_100m": 20.2178882139035,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "track_path_fraction": 0.00024037060771809447,
+            "snap_distances_m": [
+              39.80508438089314,
+              47.442634827627906
+            ],
+            "structure_segments": 11,
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 1362,
+            "gpx_bytes": 93958,
+            "omitted_ele": 103,
+            "gpx_sha256": "b017ea2a5868ee2b36a1ed548ab31235fd6061d835ab46801754ef4455bea770"
+          },
+          {
+            "route_version_id": "v1-7c87c31d3391627a16a6ddbd",
+            "summary": {
+              "distance_m": 16308.054612215867,
+              "known_ascent_m": 123.85449598277762,
+              "known_descent_m": 125.9242660960263,
+              "uncertain_distance_m": 583.9794807291578,
+              "steepest_100m": 6.755939347403391,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "track_path_fraction": 0.0,
+            "snap_distances_m": [
+              39.80508438089314,
+              47.442634827627906
+            ],
+            "structure_segments": 5,
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 1061,
+            "gpx_bytes": 73991,
+            "omitted_ele": 58,
+            "gpx_sha256": "ecf09f2823b45764d138dc2852f3ef5220186e6679c0311319bbf715aa44640c"
+          }
+        ]
+      },
+      {
+        "case": "M1C-05",
+        "names": [
+          "大沙河生态长廊",
+          "莲花山公园"
+        ],
+        "points": [
+          {
+            "id": "relation/15626532",
+            "name": "大沙河生态长廊",
+            "kind": "park",
+            "lon": 113.9592761,
+            "lat": 22.5594685,
+            "subtitle": "Dasha River Ecological Corridor",
+            "crs": "EPSG:4326",
+            "source": "local_osm"
+          },
+          {
+            "id": "way/41281446",
+            "name": "莲花山公园",
+            "kind": "park",
+            "lon": 114.0524184,
+            "lat": 22.5515208,
+            "subtitle": "红荔路 · Lianhuashan Park",
+            "crs": "EPSG:4326",
+            "source": "local_osm"
+          }
+        ],
+        "status": "PASS",
+        "candidates": [
+          {
+            "route_version_id": "v1-0f07a4dceb92e789e125942b",
+            "summary": {
+              "distance_m": 13524.913281331324,
+              "known_ascent_m": 128.27208023171062,
+              "known_descent_m": 130.59599062701497,
+              "uncertain_distance_m": 585.5747127912255,
+              "steepest_100m": 9.675001105846231,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "track_path_fraction": 0.0,
+            "snap_distances_m": [
+              9.145070101572985,
+              16.922847251302002
+            ],
+            "structure_segments": 2,
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 817,
+            "gpx_bytes": 57403,
+            "omitted_ele": 49,
+            "gpx_sha256": "7e2dd013bf898386fd845f5a171848856951e88af18b13cf26b6f5626a4c8614"
+          },
+          {
+            "route_version_id": "v1-8cfbd8bde65bceb30709c52e",
+            "summary": {
+              "distance_m": 15022.027137269592,
+              "known_ascent_m": 133.20842167460728,
+              "known_descent_m": 141.7754611007751,
+              "uncertain_distance_m": 826.963810760486,
+              "steepest_100m": 8.677662850041967,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "track_path_fraction": 0.0,
+            "snap_distances_m": [
+              9.145070101572985,
+              16.922847251302002
+            ],
+            "structure_segments": 5,
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 887,
+            "gpx_bytes": 61896,
+            "omitted_ele": 65,
+            "gpx_sha256": "222212860e213ba2c9be29d4b00e8c7e8e49106e05bc84077d048eec03b676d9"
+          }
+        ]
+      }
+    ],
+    "access_policy": "sz-bike-access-v3",
+    "source_sha256": "388cf8cb35caf6bc6135dcaafa1d48953b5ef793b7ba16f4b5b3813df4c64956",
+    "graph_inputs": {
+      "data/processed/shenzhen-bike.osm.pbf": "ca9b277f063da7a4c6f503fbbc3dc59b0d719eec32a28dc372252b570e455543",
+      "services/routing/config.yml": "85e6687bc661764149626f8ae33bf03cbc0c0b35f1a1e5768bcc4bc83446c671",
+      "services/routing/custom_models/shenzhen_bike.json": "1a0ae9a1607ce66bda3ec3478eba6699f2c90dbd69c4834d8abfb39602db355e"
+    }
+  }
+]

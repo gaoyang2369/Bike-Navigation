@@ -2,7 +2,7 @@ import html
 import json
 import os
 from pathlib import Path
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, Response, FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -12,6 +12,7 @@ from services.api import geocode
 from services.api.planning import Planner, dem_status
 from services.routing.client import RoutingError
 from services.api.gpx import export_gpx
+from services.api.tiles import TileCache
 from services.elevation.core import VERSION, runs
 
 WEB_DIST = Path(__file__).resolve().parents[2]/'apps/web/dist'
@@ -77,11 +78,15 @@ class PlanRequest(BaseModel):
     alternatives: bool = True
 
 
-def create_app(directory=store.DEFAULT,planner=None,poi_path=geocode.DEFAULT,web_dist=WEB_DIST):
+def create_app(directory=store.DEFAULT,planner=None,poi_path=geocode.DEFAULT,web_dist=WEB_DIST,tile_cache=None):
     app = FastAPI(title='Bike-Navigation')
     web_dist = Path(web_dist)
     app.mount('/assets',StaticFiles(directory=web_dist/'assets',check_dir=False),name='web-assets')
     planner = planner or Planner()
+    tile_cache = tile_cache or TileCache()
+    @app.get('/api/v1/tiles/{style}/{z}/{x}/{y}.png')
+    async def tile(style: str,z: int,x: int,y: int,request: Request):
+        return await tile_cache.get(style,z,x,y,request.headers.get('referer'))
     app.add_middleware(CORSMiddleware,
         allow_origins=os.getenv('BIKE_CORS_ORIGINS','http://localhost:5173,http://127.0.0.1:5173').split(','),
         allow_methods=['GET','POST'],allow_headers=['Content-Type'],

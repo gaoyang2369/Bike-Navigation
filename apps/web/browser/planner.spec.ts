@@ -1,5 +1,85 @@
 import { expect, test } from "@playwright/test";
 
+// Browser regressions must not prefetch public tiles. Real one-tile cache timing
+// is a separate, explicit on-demand check; these tests exercise UI with a fixture.
+test.beforeEach(async ({ page }) => {
+  await page.route("**/api/v1/tiles/**", (route) =>
+    route.fulfill({
+      contentType: "image/png",
+      body: Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j8ioAAAAASUVORK5CYII=",
+        "base64",
+      ),
+    }),
+  );
+});
+
+test("snapped route pins, road HUD, expandable audit and clear action", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/");
+  const planned = page.waitForResponse(
+    (r) => r.url().endsWith("/api/v1/plan") && r.request().method() === "POST",
+  );
+  await page.getByRole("button", { name: /从海风，骑向城市/ }).click();
+  const route = (await (await planned).json()).candidates[0];
+  await expect(page.locator(".route-heading")).toBeVisible();
+  for (const i of [0, 1]) {
+    expect(route.snapped_waypoints[0][i]).toBeCloseTo(
+      route.geometry_wgs84[0][i],
+      12,
+    );
+    expect(route.snapped_waypoints.at(-1)[i]).toBeCloseTo(
+      route.geometry_wgs84.at(-1)[i],
+      12,
+    );
+  }
+  expect(route.road_segments.length).toBeGreaterThan(0);
+  for (const [position, label] of [
+    [0, "起"],
+    [1, "终"],
+  ] as const) {
+    if (route.snap_distances_m[position] > 20)
+      await expect(page.locator(".badges")).toContainText(
+        `${label}点已吸附至可骑道路，约 ${Math.round(route.snap_distances_m[position])} m`,
+      );
+  }
+  const pins = page.locator(".route-pin");
+  await expect(pins).toHaveCount(2);
+  for (const pin of await pins.all()) {
+    await expect
+      .poll(async () => {
+        const box = (await pin.boundingBox())!;
+        return await page.locator(".leaflet-overlay-pane canvas").evaluate(
+          (canvas: HTMLCanvasElement, p: { x: number; y: number }) => {
+            const b = canvas.getBoundingClientRect(),
+              cx = Math.round(((p.x - b.left) * canvas.width) / b.width),
+              cy = Math.round(((p.y - b.top) * canvas.height) / b.height);
+            const data = canvas
+              .getContext("2d")!
+              .getImageData(cx - 8, cy - 8, 17, 17).data;
+            return Array.from(data).some((v, i) => i % 4 === 3 && v > 150);
+          },
+          { x: box.x + 14, y: box.y + 32 },
+        );
+      })
+      .toBe(true);
+  }
+  await page.getByRole("slider").press("End");
+  await expect(page.getByTestId("road-hud")).toContainText(
+    (await page.getByTestId("road-readout").textContent())!,
+  );
+  await page.locator(".route-details summary").click();
+  await expect(page.getByTestId("active-version")).toBeInViewport();
+  await page.getByRole("button", { name: "改路线" }).click();
+  await page.getByRole("button", { name: "清空重选" }).click();
+  await expect(page.getByRole("combobox", { name: "起点" })).toHaveValue("");
+  await expect(page.getByRole("combobox", { name: "终点" })).toHaveValue("");
+  await expect(page.locator(".route-pin")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /导出 GPX/ })).toHaveCount(0);
+});
+
 test("map-to-profile selection, waypoint edits and reversal create fresh real plans", async ({
   page,
 }) => {
@@ -110,11 +190,13 @@ test("search, map selection, location fallback and edit invalidates export", asy
   await page.goto("/");
   await page.getByRole("combobox", { name: "起点" }).fill("深圳湾公园");
   await page
-    .getByRole("option", { name: "深圳湾公园 公园", exact: true })
+    .getByRole("option", { name: /^深圳湾公园.*公园$/ })
+    .first()
     .click();
   await page.getByRole("combobox", { name: "终点" }).fill("莲花山公园");
   await page
-    .getByRole("option", { name: "莲花山公园 公园", exact: true })
+    .getByRole("option", { name: /^莲花山公园.*公园$/ })
+    .first()
     .click();
   await page.getByRole("button", { name: "规划骑行路线 →" }).click();
   await expect(page.locator(".route-heading")).toBeVisible({ timeout: 20000 });
@@ -148,7 +230,7 @@ test("desktop responsive layout, available tiles and disabled unconfigured Carto
   await selector.selectOption("osm");
   await expect(selector.locator('option[value="carto"]')).toBeDisabled();
   await page.getByRole("button", { name: /从海风，骑向城市/ }).click();
-  await expect(page.getByRole("tab", { name: /备选 2/ })).toBeVisible({
+  await expect(page.getByRole("tab", { name: /主路线/ })).toBeVisible({
     timeout: 20000,
   });
   await expect

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import type { Climb, Place, Route, Trip } from "./types";
-import { gradeStyle, readPoint } from "./model";
+import { gradeStyle, readPoint, roadAt, routePins } from "./model";
 
 const credit =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
@@ -14,12 +14,12 @@ const layers = {
   },
   cycle: {
     label: "CyclOSM 骑行",
-    url: "https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png",
+    url: "/api/v1/tiles/cycle/{z}/{x}/{y}.png",
     attribution: `${credit} · <a href="https://www.cyclosm.org/">CyclOSM</a> / OSM France`,
   },
   osm: {
     label: "OSM 标准",
-    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    url: "/api/v1/tiles/osm/{z}/{x}/{y}.png",
     attribution: credit,
   },
 };
@@ -54,6 +54,8 @@ export default function MapView({
     const m = L.map(container.current!, {
       preferCanvas: true,
       zoomControl: false,
+      minZoom: 10,
+      maxZoom: 18,
     }).setView([22.5431, 114.0579], 12);
     map.current = m;
     L.control.zoom({ position: "topright" }).addTo(m);
@@ -76,7 +78,14 @@ export default function MapView({
     const m = map.current!;
     setTileError(false);
     const layer = L.tileLayer(layers[basemap].url, {
-      maxZoom: 19,
+      minZoom: 10,
+      maxZoom: 18,
+      bounds: [
+        [22.4, 113.7],
+        [22.9, 114.68],
+      ],
+      updateWhenZooming: false,
+      keepBuffer: 4,
       attribution: layers[basemap].attribution,
     }).addTo(m);
     layer.on("tileerror", () => setTileError(true));
@@ -105,13 +114,32 @@ export default function MapView({
         title:
           text === "起" ? "起点" : text === "终" ? "终点" : `途经点${text}`,
       }).addTo(group);
-    if (trip.origin) marker(trip.origin, "起", "origin");
-    trip.waypoints.forEach((p, i) => marker(p, `${i + 1}`, "via"));
-    if (trip.destination) marker(trip.destination, "终", "destination");
+    for (const pin of routePins(trip, route)) {
+      const [lon, lat] = pin.coordinate;
+      marker({ lon, lat, name: pin.label }, pin.label, pin.kind).bindTooltip(
+        `${pin.label}点${pin.distance > 20 ? ` · 已吸附约 ${Math.round(pin.distance)} m` : ""}`,
+      );
+      if (pin.distance > 20) {
+        const original = L.latLng(pin.original[1], pin.original[0]);
+        L.circleMarker(original, {
+          radius: 3,
+          color: "#64748b",
+          weight: 1,
+          fillOpacity: 1,
+          interactive: false,
+        }).addTo(group);
+        L.polyline([original, L.latLng(lat, lon)], {
+          color: "#64748b",
+          weight: 1,
+          dashArray: "3 5",
+          interactive: false,
+        }).addTo(group);
+      }
+    }
     return () => {
       group.remove();
     };
-  }, [trip]);
+  }, [trip, route]);
   useEffect(() => {
     const m = map.current!,
       group = L.layerGroup().addTo(m);
@@ -243,6 +271,14 @@ export default function MapView({
   }, [route, climb]);
   return (
     <>
+      {route && (
+        <div className="route-hud" data-testid="road-hud">
+          {roadAt(route, index)}
+          {route.elevation_validity[index] !== "valid" && (
+            <small>桥隧/高程未知 · 坡度中断</small>
+          )}
+        </div>
+      )}
       <div ref={container} className="map" aria-label="深圳 WGS84 骑行地图" />
       <div className="map-tools">
         <label>

@@ -46,6 +46,33 @@ def surfaces(details,d):
                 unknown_fraction=lengths['unknown']/d[-1],note='OSM tags only; unknown is not paved')
 
 
+def road_segments(details,d):
+    """Distance-based intervals survive elevation resampling; GH indices do not."""
+    keys = ('street_name','road_class','surface')
+    boundaries = {0,len(d)-1}
+    for key in keys:
+        previous = 0
+        for start,end,_ in details.get(key,[]):
+            if not 0 <= previous <= start <= end < len(d):
+                raise RoutingError('Invalid road detail indices',502)
+            previous = end
+            boundaries.update((start,end))
+    cursors = dict.fromkeys(keys,0)
+    out = []
+    for a,b in zip(sorted(boundaries),sorted(boundaries)[1:]):
+        if d[b]<=d[a]: continue
+        segment = dict(start_m=d[a],end_m=d[b])
+        for key in keys:
+            rows = details.get(key,[])
+            while cursors[key]<len(rows) and rows[cursors[key]][1]<=a:
+                cursors[key] += 1
+            row = rows[cursors[key]] if cursors[key]<len(rows) else None
+            value = row[2] if row and row[0]<=a<row[1] else None
+            segment[key] = value if value not in ('','missing','MISSING') else None
+        out.append(segment)
+    return out
+
+
 def edge_lengths(geometry):
     result = {}
     for a,b in zip(geometry,geometry[1:]):
@@ -83,7 +110,7 @@ class RoutingClient:
         params = [('profile','bike'),('points_encoded','false'),('instructions','false'),
                   ('calc_points','true'),('way_point_max_distance','0')]
         params += [('point',f"{p['lat']},{p['lon']}") for p in points]
-        params += [('details',d) for d in ('road_environment','road_class','surface','smoothness')]
+        params += [('details',d) for d in ('road_environment','road_class','surface','smoothness','street_name')]
         # GH alternative_route supports two points only. Via requests use normal
         # LM routing across ALL via points, never silently discard a waypoint.
         if alternatives and len(points)==2:
@@ -135,6 +162,7 @@ class RoutingClient:
                     data_updated_at=dict(osm=manifest['data_timestamp']),
                     export_rights=dict(gpx=True,license='OSM ODbL 1.0'),
                     routing_details=details,
+                    road_segments=road_segments(details,d),
                     routing_note='OSM bicycle access model; obey temporary signs. Via requests return one candidate.')
                 if distinct(sample,accepted):
                     accepted.append(sample)

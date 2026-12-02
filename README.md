@@ -38,10 +38,10 @@ Bike-Navigation/
     └── progress/              # 进度与交接 — current status & session handoff log
 ```
 
-## Getting Started (M1-B Web Planner)
+## Getting Started (M1-C Web Planner)
 
 1. Read [AGENTS.md](AGENTS.md) for non-negotiable engineering, licensing, CRS, and Git rules.
-2. Review [current status](docs/progress/status.md) and [M1-B verification](docs/evidence/m1b-verification.md). Native routing, POI and DEM setup is documented in [M1-A verification](docs/evidence/m1a-verification.md).
+2. Review [current status](docs/progress/status.md) and [M1-C route quality comparison](docs/evidence/m1c-routing-quality.md). Native routing, POI and DEM setup is documented in [M1-A verification](docs/evidence/m1a-verification.md).
 3. With M1-A local data ready, install/build the Web app once, then launch from the repository root:
 
 ```powershell

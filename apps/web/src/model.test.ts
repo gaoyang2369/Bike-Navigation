@@ -9,8 +9,56 @@ import {
   planningReducer,
   readPoint,
   validRuns,
+  roadAt,
+  routePins,
 } from "./model";
 import { fixture } from "./test-fixture";
+
+it("uses snapped endpoints and vias without changing the requested WGS84 positions", () => {
+  const trip = {
+    origin: { name: "起点", lon: 114, lat: 22.5 },
+    destination: { name: "终点", lon: 114.1, lat: 22.5 },
+    waypoints: [{ name: "途经", lon: 114.05, lat: 22.5 }],
+  };
+  const route = fixture();
+  route.requested_points = [trip.origin, ...trip.waypoints, trip.destination];
+  route.snapped_waypoints = [
+    [114.001, 22.5],
+    [114.051, 22.5],
+    [114.101, 22.5],
+  ];
+  route.snap_distances_m = [102, 103, 104];
+  const pins = routePins(trip, route);
+  expect(pins.map((p) => p.coordinate)).toEqual(route.snapped_waypoints);
+  expect(pins.map((p) => p.label)).toEqual(["起", "1", "终"]);
+  expect(pins[0].original).toEqual([114, 22.5]);
+  expect(pins.filter((p) => p.distance > 20)).toHaveLength(3);
+  expect(routePins(trip)[0].coordinate).toEqual([114, 22.5]);
+});
+
+it("queries road attributes by distance, including exact boundaries and unknown names", () => {
+  const route = fixture();
+  route.road_segments = [
+    {
+      start_m: 0,
+      end_m: 200,
+      street_name: "莲花路",
+      road_class: "cycleway",
+      surface: "asphalt",
+    },
+    {
+      start_m: 200,
+      end_m: 400,
+      street_name: null,
+      road_class: "path",
+      surface: null,
+    },
+  ];
+  expect(roadAt(route, 1)).toBe("莲花路 · 自行车道");
+  expect(roadAt(route, 2)).toBe("未知道路 · 小径");
+  expect(roadAt(route, 4)).toBe("未知道路 · 小径");
+  expect(roadAt(fixture(), 1)).toBe("未知道路 · 道路类型未知");
+});
 
 describe("honest slope and elevation display", () => {
   it.each([

@@ -16,6 +16,8 @@ graphhopper:
   routing.timeout_ms: 30000
   graph.dataaccess.default_type: RAM_STORE
   datareader.preferred_language: zh
+  # street_name path details use stored edge names (not an encoded value).
+  datareader.instructions: true
 server:
   application_connectors:
     - type: http

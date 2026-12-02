@@ -18,7 +18,7 @@ GH_VERSION = '10.2'
 JAR_URL = f'https://repo.maven.apache.org/maven2/com/graphhopper/graphhopper-web/{GH_VERSION}/graphhopper-web-{GH_VERSION}.jar'
 PBF_URL = 'https://download.geofabrik.de/asia/china/guangdong-latest.osm.pbf'
 MANIFEST = ROOT/'data/processed/routing-manifest.json'
-POLICY_VERSION = 'sz-bike-access-v2'
+POLICY_VERSION = 'sz-bike-access-v3'
 
 
 def digest(path, algorithm='sha256'):
@@ -59,9 +59,13 @@ def download(url, target, checksum_suffix, algorithm):
 
 def blocked(tags):
     """Conservative exclusions where time-dependent access cannot be verified."""
+    bicycle_allowed = tags.get('bicycle') in {'yes','designated','permissive','official'}
+    # More specific bicycle permission overrides generic vehicle/access tags.
+    # use_sidepath is a compulsory sidepath restriction: missing mapped sidepaths
+    # are NOT evidence that riding the main carriageway is legal.
     return (tags.get('bicycle') in {'no','private','dismount','use_sidepath'}
-            or tags.get('access') in {'no','private','customers','destination'}
-            or tags.get('vehicle') in {'no','private'}
+            or (not bicycle_allowed and tags.get('access') in {'no','private','customers','destination'})
+            or (not bicycle_allowed and tags.get('vehicle') in {'no','private','destination'})
             or any('conditional' in k or 'opening_hours' in k for k in tags)
             or tags.get('highway') in {'motorway','motorway_link','trunk','trunk_link','steps'}
             or (tags.get('highway') in {'footway','pedestrian'} and tags.get('bicycle') not in {'yes','designated','permissive'})
