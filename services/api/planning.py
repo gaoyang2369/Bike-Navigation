@@ -42,7 +42,8 @@ class Planner:
 
     def plan(self,request,directory):
         points = [request['origin'],*request.get('waypoints',[]),request['destination']]
-        samples,engine = self.routing.route(points,request.get('alternatives',True))
+        routing_options = {'strategies': request['strategies']} if request.get('strategies') is not None else {}
+        samples,engine = self.routing.route(points,request.get('alternatives',True),**routing_options)
         try:
             tiles = dem_manifest()
         except (OSError,ValueError,KeyError) as exc:

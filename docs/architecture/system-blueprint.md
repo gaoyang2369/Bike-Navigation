@@ -56,17 +56,17 @@ flowchart LR
 - 页面地图轨迹、距离/爬升摘要、海拔曲线、主要爬坡列表以及下载的 GPX 文件，**必须严格由同一个 `route_version_id` 生成**。
 - 下载按钮在任何竞态或重算状态下都不得导出上一次算路的旧结果。
 
-## 5. M1-A 后端接口与运行边界
+## 5. 后端接口与运行边界
 
 - `GET /api/v1/geocode?q=...&limit=8` 返回 `{results:[{id,name,kind,lon,lat,crs,source}],crs,attribution}`。本地 SQLite 为默认，支持中文子串和空格分词；同名同类型结果去重。道路/公园位置为实际 OSM 节点或途经节点代表点，不承诺是入口。`BIKE_PHOTON=1` 可选启用 2 秒超时的公网补充，失败只返回本地结果。
-- `POST /api/v1/plan` 接收 `origin`、`destination`（`{lon,lat,name?}`）、`waypoints`（最多 8 个）和 `alternatives`。输入与输出均限制在深圳及连通边缘 bbox `[113.70,22.40,114.68,22.90]`，并非行政边界判定；坐标只接受 WGS84。
-- 规划返回 `candidates`，包含完整内部对象、`summary.uncertain_distance_m`（不确定区间并集长度）、`delta_vs_primary`、`surface_summary`、`gpx_url`；顶层包含 `routing_engine` 和署名。`gpx_url` 从版本号派生，不纳入内容哈希。`GET /api/v1/routes/{id}` 返回已存储的规范对象，前端可按相同规则构造 URL。
+- `POST /api/v1/plan` 接收 `origin`、`destination`（`{lon,lat,name?}`）、`waypoints`（最多 8 个）、`alternatives` 和可选 `strategies`。坐标只接受 WGS84，产品覆盖 bbox 为 `[113.70,22.40,114.68,22.90]`。
+- 规划返回 `candidates`，包含完整内部对象、`summary.uncertain_distance_m`（不确定区间并集长度）、`delta_vs_primary`、`surface_summary`、策略字段及 `gpx_url`。顶层含 `routing_engine` 和署名。`gpx_url` 从版本号派生。`GET /api/v1/routes/{id}` 返回已存储的规范对象，哈希覆盖策略标签及提示。
 - 每次规划记录新的 `planning_request_id`，内容摘要产生不可变 `v1-<sha256前24位>`；保留历史 `m0-*` 读取、验证和导出。共用现有 `data/processed/m0/` 存储目录以保持兼容。单个候选包含相对当次主路线的差值，不在下载时重新算路。
 - 同一请求所有候选使用 `m1-v0.2` 和通过摘要检查的同一组 GLO-30 数据。差值比较的是排除各自未知区间后的已知估计爬升；未知覆盖率不同，不能解读为全程精确爬升优劣。
-- GraphHopper 只监听 `127.0.0.1:8989`。普通自行车 LM 模型，无 CH；有途经点时保留全部途经点并返回一条路线（GraphHopper 的备选算法仅支持两个端点）。返回 `requested_points`、`snapped_waypoints`、`snap_distances_m`；任一点吸附超过 500 m 则拒绝，不伪造连接线。
+- GraphHopper 默认监听 `127.0.0.1:8989`。普通自行车三个策略均使用 LM。有途经点时各策略保留全部途经点。返回 `requested_points`、`snapped_waypoints`、`snap_distances_m`，任一点吸附超过 500 m 则拒绝。
 - 原始深圳提取文件保留完整途经路段与引用节点。单独的 `shenzhen-bike.osm.pbf` 将已知禁骑/推行/私人/未核实条件与营业时间路段标为自行车不可通行；不推断未知路面为铺装。配置禁止 motorway、trunk、steps、ferry，禁止逆向骑行。临时管制与 OSM 缺失仍需实地核验。
-- 备选去重以原几何边（经纬度保留 5 位）的共享长度判断：共享超过较短路线的 90%，或候选独有长度不足 `max(300 m,5%)` 即丢弃。M1-C 的 `sz-bike-access-v3` 沿用该阈值，不是“全城最优”保证。
-- `GET /health` 的 `routing.ready`、`poi_index.ready/count`、`dem.ready` 分别报告依赖状态；顶层 `status=ok` 仅指 API 存活。依赖失败规划返回 503，非法输入/无路/吸附过远为 422，引擎协议异常为 502；不存在的版本为 404。
+- 去重使用原几何边（经纬度保留 5 位）的共享长度。共享达到较短路线的 90%，或候选独有长度不足 `max(300 m,5%)` 时，仅保留排序靠前的几何，并合并对应策略标签。
+- `GET /health` 的 `routing.ready`、`poi_index.ready/count`、`dem.ready` 分别报告依赖状态，顶层 `status=ok` 仅指 API 存活。启动脚本用 `?include_routes=false` 跳过历史快照扫描。规划依赖失败返回 503，非法输入或无路返回 422，引擎协议异常返回 502，找不到版本返回 404。
 - M1-B 静态前端采用同源；开发默认允许 `localhost:5173` 与 `127.0.0.1:5173` 的 GET/POST。局域网开发可通过 `BIKE_CORS_ORIGINS` 指定明确来源，不开放带凭据的通配 CORS。
 
 ## 6. M1-B 页面、状态与启动契约
@@ -74,9 +74,9 @@ flowchart LR
 - `apps/web/` 使用 Vite / React / TypeScript / Leaflet；`GET /` 返回 dist/index.html，`/assets/*` 为同源静态资源。未构建首页返回 503 和构建命令；内部旧页迁至 `/debug/m0`，不影响版本 JSON 与 GPX API。
 - 页面选中的候选对象是地图、统计、曲线、爬坡与导出的唯一数据源。海拔曲线与地图使用同一索引定位到 `geometry_wgs84` 原点；不得用显示平滑重新计算路线或海拔。
 - 编辑或开始重算时立即清除旧候选，禁止导出；请求取消 + 代次 ID 丢弃迟到结果。GPX 下载前后都核验当前激活 ID，并校验响应 `X-Route-Version`。文件分享不代表已导入。
-- 备选差值保留当次主线基准；途经点最多 8 个，加/删即重算，有途经点返回一条路线。坐标使用搜索或浏览器 WGS84 / 手选结果，无 GCJ-02 适配。
+- 备选差值保留当次主线基准。添加或删除途经点后重算多策略候选，坐标使用搜索、浏览器定位或地图手选的 WGS84。
 - 默认 CyclOSM，支持 OSM；Carto 需 `VITE_CARTO_BASEMAP_KEY` 构建配置，未提供时禁用，防止当前无 key 服务返回水印占位图。外部瓦片网络不作为本地搜索/算路/下载的硬依赖；保留屏幕署名，无瓦片批量缓存。
-- `scripts/start_app.py` 验证/复用 8989 `/info` 的 bike profile，未就绪则启动原生路由；启动 FastAPI `0.0.0.0:8000`，检查 routing / poi_index / dem 均 ready，打印物理 WLAN IPv4。Ctrl+C 只清理本脚本启动的服务，不结束复用的引擎。
+- `scripts/start_app.py` 检查 `/info` 中的三个 M2 profiles 和已启用的高程，复用匹配引擎或启动原生路由。随后启动 FastAPI `0.0.0.0:8000`，检查 routing / poi_index / dem 并打印物理 WLAN IPv4。Ctrl+C 退出脚本所启动的进程。支持通过 `BIKE_ROUTING_URL` 复用其他本地端口的 M2 引擎。
 - 复现、测试与实机限制见 [M1-B 验证记录](../evidence/m1b-verification.md)。
 
 ## 7. M1-C 吸附、路段属性与按需瓦片
@@ -88,3 +88,12 @@ flowchart LR
 - `sz-bike-access-v3` 不再让泛化 access/vehicle 限制覆盖明确自行车许可；use_sidepath 保留限制。未知 surface 的 TRACK/PATH/BRIDLEWAY 权重 0.15，distance_influence=180；方向与硬禁行保持。规则审计、输入哈希与固定 O/D 对比见 [M1-C 证据](../evidence/m1c-routing-quality.md)。
 - `GET /api/v1/tiles/{style}/{z}/{x}/{y}.png`：仅 cycle/osm、z10–18 与深圳 bbox 相交瓦片；固定 HTTPS 上游，无 URL 参数代理，无预取。明确 UA / 转发 Referer，最大 2 MiB，4 个并发上游，同瓦片请求合并；PNG 成功响应按需落地 tile-cache，7 天缓存，响应带 ETag / X-Tile-Cache，非法范围 404、上游失败 502。
 - 默认两个底图通过同源缓存代理加载；Leaflet updateWhenZooming=false / keepBuffer=4，只留存已查看邻近瓦片。公共上游初次加载仍可能慢；不将单张缓存命中结果当成全图清晰度或时延保证。Carto 可选配置保持原规则。
+
+## 8. M2 坡度感知骑行策略
+
+- `scripts/setup_shenzhen_routing.py` 校验两块本地 GLO-30 GeoTIFF SHA-256，按 1 arcsecond HGT 网格导出两份确定性的 ZIP。GraphHopper 10.2 原生 `hgt` 只读本地缓存，使用双线性插值。源 GeoTIFF、HGT ZIP、转换清单、路网 PBF、JAR、模型和配置均进入 `m2-graph-input-signature.json`。签名变化需要重新导图。
+- GraphHopper 的 `average_slope` 是行进方向上的边平均坡度。`max_slope` 用于惩罚局部陡坡。这些值仅作为 engine 权重。适配层只取二维 WGS84 轨迹和吸附坐标，最终剖面、累计爬升、100 m 坡度、桥隧缺测和 GPX 高程仍统一由 `m1-v0.2` 经原始 GLO-30 计算。
+- 默认并行查询 `balanced`、`less_climb`、`greenway`，按该顺序选代表候选。旧调用方可用 `alternatives=false` 默认只取综合推荐。显式传入 `strategies` 可指定子集，`alternatives` 此时只控制是否在满足条件时补图引擎备选。仅两个端点、已有综合推荐且总数不足三条时尝试补充 `alternative_route`，仍须去重。
+- 候选包括 `strategy`、`strategy_label`、`strategy_tags`、`access_warnings`、`delta_vs_primary`。单一代表候选可以有多个策略徽章。失败的策略及错误类型见 `routing_engine.strategy_failures`，有效候选仍可比较。走廊审计使用 `osm_way_id`，马峦山已审计 way 触发公园开放时段提示。
+- `sz-bike-access-v4` 在 v3 排除规则上增加深南新洲立交的 13 条高架主桥及匝道 way，依据现行深圳交警一级限行条款与 OSM 独立地面通道拓扑。M2 单独写入 `shenzhen-m2-bike.osm.pbf` 和 `routing-manifest-m2.json`。[逐 way 审计](../evidence/m2-corridor-audit.md)
+- 候选卡显示已知估计爬升和最陡 100 m。展开数据详情后滚至内容，地图吸附虚线和原点在专用 SVG 层显示，保持起终点原始坐标与路网坐标的对应关系。[实测与限制](../evidence/m2-multi-strategy-routing.md)

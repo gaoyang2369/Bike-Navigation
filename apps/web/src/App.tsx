@@ -1,5 +1,5 @@
 import { useEffect, useReducer, useRef, useState } from "react";
-import type { Climb, Place, Trip } from "./types";
+import type { Climb, Place, Strategy, Trip } from "./types";
 import { geocode, plan } from "./api";
 import {
   canPlan,
@@ -18,6 +18,13 @@ import SearchBox from "./SearchBox";
 import MapView from "./MapView";
 import ElevationChart from "./ElevationChart";
 import ExportControls from "./ExportControls";
+
+const strategyLabels: Record<Strategy, string> = {
+  balanced: "综合推荐",
+  less_climb: "少爬坡优先",
+  greenway: "绿道休闲",
+  alternative: "备选路线",
+};
 
 const examples = [
   {
@@ -427,53 +434,58 @@ export default function App() {
                 </span>
               </div>
               <div className="drawer-body">
-                {state.candidates.length > 1 && (
-                  <>
-                    <div
-                      className="candidate-tabs"
-                      role="tablist"
-                      aria-label="候选路线"
+                <div className="candidate-tabs" role="tablist" aria-label="候选路线">
+                  {state.candidates.map((candidate, i) => (
+                    <button
+                      key={candidate.route_version_id}
+                      role="tab"
+                      aria-selected={state.active === i}
+                      onClick={() => {
+                        dispatch({ type: "select", index: i });
+                        setIndex(0);
+                        setClimb(null);
+                      }}
                     >
-                      {state.candidates.map((candidate, i) => (
-                        <button
-                          key={candidate.route_version_id}
-                          role="tab"
-                          aria-selected={state.active === i}
-                          onClick={() => {
-                            dispatch({ type: "select", index: i });
-                            setIndex(0);
-                            setClimb(null);
-                          }}
-                        >
-                          <span>
-                            {i === 0 ? "主路线" : `备选 ${i}`}
-                            <b>
-                              {km(candidate.summary.distance_m)}{" "}
-                              <small>km</small>
-                            </b>
+                      <span className="strategy-badges">
+                        <span className="strategy-badge">
+                          {candidate.strategy_label ??
+                            (i === 0 ? "综合推荐" : "备选路线")}
+                        </span>
+                        {candidate.strategy_tags?.slice(1).map((tag) => (
+                          <span className="strategy-badge" key={tag}>
+                            {strategyLabels[tag]}
                           </span>
-                          <small>
-                            已知爬升{" "}
-                            {candidate.summary.known_ascent_m.toFixed(0)} m
-                          </small>
-                          {i > 0 && (
-                            <small className="candidate-delta">
-                              {deltaText(candidate)}
-                            </small>
-                          )}
-                        </button>
-                      ))}
-                    </div>
-                    <p className="delta">
-                      {state.active === 0
-                        ? "主路线 · 自行车综合偏好"
-                        : deltaText(route)}
-                    </p>
-                    <p className="fineprint">
-                      未知区间可能不同，爬升差仅比较已知部分。
-                    </p>
-                  </>
-                )}
+                        ))}
+                      </span>
+                      <b className="metric-unit">
+                        {km(candidate.summary.distance_m)} <small>km</small>
+                      </b>
+                      <small>
+                        已知爬升{" "}
+                        <span className="metric-unit">
+                          {candidate.summary.known_ascent_m.toFixed(0)} m
+                        </span>
+                      </small>
+                      <small>
+                        最陡 100 m {percent(candidate.summary.steepest_100m)}
+                      </small>
+                      {i > 0 && (
+                        <small className="candidate-delta">
+                          {deltaText(candidate).split(" · ").map((part) => (
+                            <span className="metric-unit" key={part}>{part}</span>
+                          ))}
+                        </small>
+                      )}
+                    </button>
+                  ))}
+                </div>
+                <p className="fineprint">
+                  {state.candidates.length > 1
+                    ? "未知区间可能不同，爬升差仅比较已知部分。"
+                    : route.strategy_tags?.length === 3
+                      ? "三种偏好在这组地点收敛为同一条候选。"
+                      : "这组地点暂时只有一条可选路线。"}
+                </p>
                 <div className="stats">
                   <div>
                     <span>总距离</span>
@@ -502,6 +514,9 @@ export default function App() {
                   </div>
                 </div>
                 <div className="badges">
+                  {route.access_warnings?.map((warning) => (
+                    <span className="access-warning" key={warning}>{warning}</span>
+                  ))}
                   {routePins(trip, route)
                     .filter((p) => p.distance > 20)
                     .map((p) => (
@@ -585,20 +600,14 @@ export default function App() {
                   onToggle={(e) => {
                     const el = e.currentTarget;
                     if (el.open)
-                      requestAnimationFrame(() =>
-                        el.scrollIntoView({
-                          behavior: window.matchMedia(
-                            "(prefers-reduced-motion: reduce)",
-                          ).matches
-                            ? "auto"
-                            : "smooth",
-                          block: "nearest",
-                        }),
-                      );
+                      requestAnimationFrame(() => {
+                        if (el.open)
+                          el.querySelector(".audit-intro")?.scrollIntoView({ block: "center" });
+                      });
                   }}
                 >
                   <summary>数据来源、路线版本与导入说明</summary>
-                  <p>{route.source.attribution}</p>
+                  <p className="audit-intro">{route.source.attribution}</p>
                   <p>
                     高程为 GLO-30
                     地表模型估计，非实测道路坡度。请留意现场通行标志及开放时间。

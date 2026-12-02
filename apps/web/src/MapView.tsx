@@ -44,6 +44,7 @@ export default function MapView({
 }) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
+  const snapRenderer = useRef<L.SVG | null>(null);
   const highlight = useRef<L.CircleMarker | null>(null);
   const events = useRef({ onIndex, onSelect, onPick });
   events.current = { onIndex, onSelect, onPick };
@@ -58,6 +59,10 @@ export default function MapView({
       maxZoom: 18,
     }).setView([22.5431, 114.0579], 12);
     map.current = m;
+    const snapPane = m.createPane("snapPane");
+    snapPane.style.zIndex = "610";
+    snapPane.style.pointerEvents = "none";
+    snapRenderer.current = L.svg({ pane: "snapPane" }).addTo(m);
     L.control.zoom({ position: "topright" }).addTo(m);
     m.on("click", (e) =>
       events.current.onPick({
@@ -72,6 +77,7 @@ export default function MapView({
       observer.disconnect();
       m.remove();
       map.current = null;
+      snapRenderer.current = null;
     };
   }, []);
   useEffect(() => {
@@ -121,18 +127,27 @@ export default function MapView({
       );
       if (pin.distance > 20) {
         const original = L.latLng(pin.original[1], pin.original[0]);
+        const line = [original, L.latLng(lat, lon)];
+        const style = {
+          renderer: snapRenderer.current!,
+          interactive: false,
+        };
+        L.polyline(line, { ...style, color: "#fff", weight: 4 }).addTo(group);
+        L.polyline(line, {
+          ...style,
+          className: `snap-connector snap-connector-${pin.kind}`,
+          color: "#536174",
+          weight: 2,
+          dashArray: "2 2",
+        }).addTo(group);
         L.circleMarker(original, {
-          radius: 3,
-          color: "#64748b",
+          ...style,
+          className: `snap-original snap-original-${pin.kind}`,
+          radius: 2.5,
+          color: "#fff",
+          fillColor: "#536174",
           weight: 1,
           fillOpacity: 1,
-          interactive: false,
-        }).addTo(group);
-        L.polyline([original, L.latLng(lat, lon)], {
-          color: "#64748b",
-          weight: 1,
-          dashArray: "3 5",
-          interactive: false,
         }).addTo(group);
       }
     }
@@ -208,18 +223,23 @@ export default function MapView({
       }
       draw();
       const desktop = window.innerWidth >= 900;
-      m.fitBounds(L.latLngBounds(coords), {
+      const bounds = L.latLngBounds(coords);
+      for (const pin of routePins(trip, route)) {
+        if (pin.distance > 20) bounds.extend([pin.original[1], pin.original[0]]);
+      }
+      m.fitBounds(bounds, {
         paddingTopLeft: desktop ? [430, 75] : [35, 165],
         paddingBottomRight: desktop
           ? [65, 65]
           : [35, window.innerHeight * 0.54],
         maxZoom: 16,
+        animate: false,
       });
     }
     return () => {
       group.remove();
     };
-  }, [routes, active, route]);
+  }, [routes, active, route, trip]);
   useEffect(() => {
     const m = map.current!;
     if (!route) {

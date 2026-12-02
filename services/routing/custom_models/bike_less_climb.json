@@ -1,0 +1,13 @@
+{
+  "distance_influence": 25,
+  "priority": [
+    {"if": "average_slope >= 8", "multiply_by": "0.15"},
+    {"else_if": "average_slope >= 5", "multiply_by": "0.35"},
+    {"else_if": "average_slope >= 3", "multiply_by": "0.65"}
+  ],
+  "speed": [
+    {"if": "average_slope >= 8", "limit_to": "8"},
+    {"else_if": "average_slope >= 5", "limit_to": "11"},
+    {"else_if": "average_slope >= 3", "limit_to": "14"}
+  ]
+}

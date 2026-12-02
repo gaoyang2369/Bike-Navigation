@@ -3,6 +3,7 @@ import copy
 import hashlib
 import json
 import sqlite3
+from threading import Barrier
 from pathlib import Path
 
 import httpx
@@ -138,6 +139,8 @@ def test_plan_version_contract_waypoints_and_errors(monkeypatch,tmp_path):
         assert downloaded.headers['x-route-version']==ident
         assert client.post('/api/v1/plan',json=req).json()['candidates'][0]['route_version_id']!=ident
         assert client.get('/api/v1/routes/'+ident).json()==stored
+        assert any(r['route_version_id'] == ident for r in client.get('/health').json()['routes'])
+        assert client.get('/health?include_routes=false').json()['routes'] == []
         assert client.get('/api/v1/routes/v1-'+'0'*24).status_code==404
         for change in ({'origin':{'lon':116,'lat':40}},{'waypoints':[req['origin']]*9}):
             assert client.post('/api/v1/plan',json=dict(req,**change)).status_code==422
@@ -166,35 +169,65 @@ def test_routing_unavailable_and_via_algorithm(monkeypatch):
     monkeypatch.setattr(httpx,'get',offline)
     with pytest.raises(RoutingError):
         RoutingClient().route([{'lon':114,'lat':22.55}]*3,True)
-    assert not any(k=='algorithm' for k,v in calls[0])
+    assert len(calls) == 3
+    assert all(not any(k=='algorithm' for k,v in call) for call in calls)
     with pytest.raises(RoutingError):
-        RoutingClient().route([{'lon':114,'lat':22.55}]*2,True)
-    assert ('algorithm','alternative_route') in calls[1]
+        RoutingClient()._query([{'lon':114,'lat':22.55}]*2, 'balanced', alternative=True)
+    assert ('algorithm','alternative_route') in calls[-1]
+
+
+def test_strategies_run_in_parallel_with_via_and_merge_tags(monkeypatch):
+    gate = Barrier(3, timeout=3)
+    routing = RoutingClient()
+    points = [{'lon':114,'lat':22.55}]*3
+
+    def query(received, strategy, alternative=False):
+        assert received == points and not alternative
+        gate.wait()
+        route = sample()
+        route['source']['version'] = '10.2'
+        if strategy == 'greenway':
+            route['geometry_wgs84'].insert(1,[114.005,22.56])
+        return [route]
+
+    monkeypatch.setattr(routing, '_query', query)
+    routes, engine = routing.route(points, strategies=['greenway', 'less_climb', 'balanced'])
+    assert [r['strategy'] for r in routes] == ['balanced', 'greenway']
+    assert routes[0]['strategy_tags'] == ['balanced', 'less_climb']
+    assert routes[1]['strategy_tags'] == ['greenway']
+    assert engine['strategies_requested'] == ['balanced', 'less_climb', 'greenway']
+    assert not engine['strategy_failures']
 
 
 def test_graphhopper_details_reach_elevation(monkeypatch,tmp_path):
     import services.routing.client as client_module
     root = tmp_path/'data/processed'
     root.mkdir(parents=True)
-    (root/'routing-manifest.json').write_text(json.dumps(dict(graphhopper_version='test',
+    (root/'routing-manifest-m2.json').write_text(json.dumps(dict(graphhopper_version='test',
         signature={'source_sha256':'fixture','policy':'test'},bike_extract={'sha256':'test'},
         attribution='Synthetic OSM response',data_timestamp='2026-12-02')))
-    (root/'graph-input-signature.json').write_text(json.dumps({'data\\processed\\shenzhen-bike.osm.pbf':'test'}))
+    (root/'m2-graph-input-signature.json').write_text(json.dumps({'data/processed/shenzhen-m2-bike.osm.pbf':'test'}))
     monkeypatch.setattr(client_module,'ROOT',tmp_path)
     g = [[114,22.55],[114.002,22.55],[114.004,22.55],[114.009,22.55]]
-    path = dict(points={'coordinates':g},snapped_waypoints={'coordinates':[g[0],g[-1]]},
+    path = dict(points={'coordinates':[[*p, 999] for p in g]},
+                snapped_waypoints={'coordinates':[[*g[0], 999], [*g[-1], 999]]},
                 details={'road_environment':[[0,1,'road'],[1,2,'bridge'],[2,3,'road']],
-                         'road_class':[[0,3,'secondary']],'surface':[[0,3,'missing']]})
+                         'road_class':[[0,3,'secondary']],'surface':[[0,3,'missing']],
+                         'osm_way_id':[[0,3,582208380]]})
     response = httpx.Response(200,json={'paths':[path,path]},request=httpx.Request('GET','http://localhost/route'))
     monkeypatch.setattr(httpx,'get',lambda *a,**k:response)
     samples,_ = RoutingClient().route([{'lon':p[0],'lat':p[1]} for p in (g[0],g[-1])])
     assert len(samples)==1
+    assert samples[0]['strategy_tags'] == ['balanced', 'less_climb', 'greenway']
+    assert samples[0]['snapped_waypoints'] == [g[0],g[-1]]
+    assert samples[0]['geometry_wgs84'] == g
+    assert '06:00–18:00' in samples[0]['access_warnings'][0]
     r = analyze(samples[0],lambda g:[0]*len(g))
     assert 'bridge' in r['elevation_validity']
     for i,v in enumerate(r['elevation_validity']):
         if v=='bridge':
             assert r['elevation_processed'][i] is None and r['grade_100m'][i] is None
     assert r['surface_summary']['unknown_fraction']==1
-    (root/'graph-input-signature.json').write_text(json.dumps({'data/processed/shenzhen-bike.osm.pbf':'stale'}))
+    (root/'m2-graph-input-signature.json').write_text(json.dumps({'data/processed/shenzhen-m2-bike.osm.pbf':'stale'}))
     with pytest.raises(RoutingError,match='manifest differ'):
         RoutingClient().route([{'lon':p[0],'lat':p[1]} for p in (g[0],g[-1])])

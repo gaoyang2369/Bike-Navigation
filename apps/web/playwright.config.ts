@@ -14,7 +14,7 @@ export default defineConfig({
   outputDir: "../../data/processed/m1b/browser-artifacts",
   reporter: [["list"]],
   use: {
-    baseURL: "http://127.0.0.1:8000",
+    baseURL: process.env.BIKE_WEB_TEST_URL ?? "http://127.0.0.1:8000",
     headless: true,
 
     viewport: { width: 412, height: 915 },

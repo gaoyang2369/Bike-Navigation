@@ -2,6 +2,7 @@ import html
 import json
 import os
 from pathlib import Path
+from typing import Literal
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, Response, FileResponse
@@ -76,6 +77,7 @@ class PlanRequest(BaseModel):
     destination: Location
     waypoints: list[Location] = Field(default_factory=list,max_length=8)
     alternatives: bool = True
+    strategies: list[Literal['balanced', 'less_climb', 'greenway']] | None = Field(default=None, min_length=1, max_length=3)
 
 
 def create_app(directory=store.DEFAULT,planner=None,poi_path=geocode.DEFAULT,web_dist=WEB_DIST,tile_cache=None):
@@ -97,8 +99,9 @@ def create_app(directory=store.DEFAULT,planner=None,poi_path=geocode.DEFAULT,web
         except FileNotFoundError:
             raise HTTPException(404,'Route version not found')
     @app.get('/health')
-    def health():
-        versions = [get(p.stem) for pattern in ('m0-*.json','v1-*.json') for p in sorted(Path(directory).glob(pattern))]
+    def health(include_routes: bool = True):
+        versions = [get(p.stem) for pattern in ('m0-*.json','v1-*.json')
+                    for p in sorted(Path(directory).glob(pattern))] if include_routes else []
         return dict(status='ok',analysis_params_version=VERSION,
                     routing=planner.routing.status(),poi_index=geocode.status(poi_path),dem=dem_status(),
                     routes=[dict(route_version_id=r['route_version_id'], data_updated_at=r['data_updated_at']) for r in versions])

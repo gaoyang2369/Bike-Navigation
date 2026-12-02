@@ -1,4 +1,5 @@
 export type Coordinate = [number, number]; // WGS84 longitude, latitude
+export type Strategy = "balanced" | "less_climb" | "greenway" | "alternative";
 export interface Place {
   lon: number;
   lat: number;
@@ -25,6 +26,10 @@ export interface Route {
   route_version_id: string;
   analysis_params_version: string;
   name: string;
+  strategy?: Strategy;
+  strategy_label?: string;
+  strategy_tags?: Strategy[];
+  access_warnings?: string[];
   geometry_wgs84: Coordinate[];
   requested_points?: Place[];
   snapped_waypoints?: Coordinate[];

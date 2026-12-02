@@ -1,4 +1,5 @@
 """GraphHopper boundary: WGS84, path details, meaningful alternatives only."""
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
@@ -8,6 +9,25 @@ from services.elevation.core import distances, GEOD
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_URL = 'http://127.0.0.1:8989'
+STRATEGY_LABELS = {
+    'balanced': '综合推荐',
+    'less_climb': '少爬坡优先',
+    'greenway': '绿道休闲',
+}
+STRATEGIES = tuple(STRATEGY_LABELS)
+PROFILES = {f'bike_{strategy}' for strategy in STRATEGIES}
+# Audited interior sections of Y241 in the Maluan mountain corridor.
+# See docs/evidence/m2-corridor-audit.md for the park's published opening hours.
+MALUAN_PARK_WAYS = {135643555, 140492846, 582208380, 582208381, 1317051349}
+
+
+def access_warnings(details):
+    warnings = []
+    if any(way in MALUAN_PARK_WAYS for _, _, way in details.get('osm_way_id', ())):
+        warnings.append('途经马峦山郊野公园一带，公园开放 06:00–18:00，请核对入口及现场通行安排。')
+    if any(str(surface).lower() in {'unpaved','dirt','ground','gravel','grass','sand'} for _, _, surface in details.get('surface', ())):
+        warnings.append('含 OSM 标记的非铺装路段。')
+    return warnings
 
 
 class RoutingError(Exception):
@@ -81,7 +101,7 @@ def edge_lengths(geometry):
     return result
 
 
-def distinct(candidate,accepted):
+def equivalent_route(candidate, accepted):
     edges = edge_lengths(candidate['geometry_wgs84'])
     length = sum(edges.values())
     for route in accepted:
@@ -89,8 +109,12 @@ def distinct(candidate,accepted):
         shared = sum(min(v,other.get(k,0)) for k,v in edges.items())
         shorter = min(length,sum(other.values()))
         if shorter <= 0 or shared/shorter >= .90 or length-shared < max(300,length*.05):
-            return False
-    return True
+            return route
+    return None
+
+
+def distinct(candidate,accepted):
+    return equivalent_route(candidate, accepted) is None
 
 
 class RoutingClient:
@@ -102,20 +126,66 @@ class RoutingClient:
             response = httpx.get(self.url+'/info',timeout=.75,trust_env=False)
             response.raise_for_status()
             info = response.json()
-            return dict(ready=True,engine='GraphHopper',version=info.get('version'),profiles=info.get('profiles'))
-        except (httpx.HTTPError,ValueError):
+            profiles = info.get('profiles', [])
+            return dict(ready=info.get('elevation') is True and PROFILES <= {p['name'] for p in profiles},
+                        engine='GraphHopper',version=info.get('version'),profiles=profiles)
+        except (httpx.HTTPError,ValueError,AttributeError,TypeError,KeyError):
             return dict(ready=False,engine='GraphHopper')
 
-    def route(self,points,alternatives=True):
-        params = [('profile','bike'),('points_encoded','false'),('instructions','false'),
+    def route(self, points, alternatives=True, strategies=None):
+        requested = tuple(s for s in STRATEGIES if s in strategies) if strategies is not None else (
+            STRATEGIES if alternatives else ('balanced',)
+        )
+        if not requested:
+            raise RoutingError('Select at least one bicycle strategy', 422)
+
+        started = time.perf_counter()
+        accepted, failures, errors = [], {}, []
+        with ThreadPoolExecutor(max_workers=len(requested)) as pool:
+            pending = {s: pool.submit(self._query, points, s) for s in requested}
+            # Stable order regardless of which profile returns first.
+            for strategy, future in pending.items():
+                try:
+                    sample = future.result()[0]
+                except RoutingError as exc:
+                    failures[strategy] = dict(status=exc.status, message=str(exc))
+                    errors.append(exc)
+                    continue
+                existing = equivalent_route(sample, accepted)
+                if existing is not None:
+                    existing['strategy_tags'].append(strategy)
+                else:
+                    sample.update(strategy=strategy, strategy_label=STRATEGY_LABELS[strategy],
+                                  strategy_tags=[strategy])
+                    accepted.append(sample)
+
+        if not accepted:
+            raise next((error for error in errors if error.status != 422), errors[0])
+        if (alternatives and len(points) == 2 and len(accepted) < 3
+                and 'balanced' in requested and 'balanced' not in failures):
+            try:
+                extra = self._query(points, 'balanced', alternative=True)
+            except RoutingError as exc:
+                failures['alternative'] = dict(status=exc.status, message=str(exc))
+            else:
+                for sample in extra:
+                    if distinct(sample, accepted):
+                        sample.update(strategy='alternative', strategy_label='备选路线', strategy_tags=['alternative'])
+                        accepted.append(sample)
+                        if len(accepted) == 3:
+                            break
+        return accepted, dict(engine='GraphHopper',version=accepted[0]['source']['version'],ready=True,
+                              elapsed_ms=(time.perf_counter()-started)*1000,
+                              strategies_requested=list(requested), strategy_failures=failures,
+                              alternatives_requested=alternatives, alternatives_supported=True)
+
+    def _query(self, points, strategy, alternative=False):
+        params = [('profile',f'bike_{strategy}'),('points_encoded','false'),('instructions','false'),
                   ('calc_points','true'),('way_point_max_distance','0')]
         params += [('point',f"{p['lat']},{p['lon']}") for p in points]
-        params += [('details',d) for d in ('road_environment','road_class','surface','smoothness','street_name')]
-        # GH alternative_route supports two points only. Via requests use normal
-        # LM routing across ALL via points, never silently discard a waypoint.
-        if alternatives and len(points)==2:
+        params += [('details',d) for d in ('road_environment','road_class','surface','smoothness','street_name','osm_way_id')]
+        if alternative:
             params += [('algorithm','alternative_route'),('alternative_route.max_paths','3')]
-        started = time.perf_counter()
         try:
             response = httpx.get(self.url+'/route',params=params,timeout=35,trust_env=False)
         except httpx.HTTPError as exc:
@@ -125,9 +195,9 @@ class RoutingClient:
                                422 if response.status_code==400 else 502)
         try:
             body = response.json()
-            manifest = json.loads((ROOT/'data/processed/routing-manifest.json').read_text(encoding='utf-8'))
-            graph_inputs = {k.replace('\\','/'):v for k,v in json.loads((ROOT/'data/processed/graph-input-signature.json').read_text(encoding='utf-8')).items()}
-            if graph_inputs.get('data/processed/shenzhen-bike.osm.pbf') != manifest['bike_extract']['sha256']:
+            manifest = json.loads((ROOT/'data/processed/routing-manifest-m2.json').read_text(encoding='utf-8'))
+            graph_inputs = json.loads((ROOT/'data/processed/m2-graph-input-signature.json').read_text(encoding='utf-8'))
+            if graph_inputs.get('data/processed/shenzhen-m2-bike.osm.pbf') != manifest['bike_extract']['sha256']:
                 raise RoutingError('Routing graph and OSM manifest differ; rebuild/restart GraphHopper')
             accepted = []
             for path in body['paths']:
@@ -138,11 +208,11 @@ class RoutingClient:
                 if len(g)<2 or d[-1]<=0:
                     continue
                 details = path['details']
-                if 'road_environment' not in details or 'road_class' not in details:
+                if not {'road_environment', 'road_class', 'osm_way_id'} <= details.keys():
                     raise RoutingError('Routing response lacks required access/structure details',502)
                 if any(str(v).lower() in {'motorway','trunk','steps'} for _,_,v in details['road_class']) or any(str(v).lower()=='ferry' for _,_,v in details['road_environment']):
                     raise RoutingError('Routing response violates bicycle model',502)
-                snapped = path['snapped_waypoints']['coordinates']
+                snapped = [p[:2] for p in path['snapped_waypoints']['coordinates']]
                 if len(snapped)!=len(points):
                     raise RoutingError('Routing response lost a waypoint',502)
                 snap_m = [GEOD.inv(p['lon'],p['lat'],*s[:2])[2] for p,s in zip(points,snapped)]
@@ -163,13 +233,12 @@ class RoutingClient:
                     export_rights=dict(gpx=True,license='OSM ODbL 1.0'),
                     routing_details=details,
                     road_segments=road_segments(details,d),
-                    routing_note='OSM bicycle access model; obey temporary signs. Via requests return one candidate.')
+                    access_warnings=access_warnings(details),
+                    routing_note='OSM bicycle access model; obey temporary signs.')
                 if distinct(sample,accepted):
                     accepted.append(sample)
             if not accepted:
                 raise RoutingError('No connected bicycle route',422)
-            return accepted[:3],dict(engine='GraphHopper',version=manifest['graphhopper_version'],ready=True,
-                                     elapsed_ms=(time.perf_counter()-started)*1000,
-                                     alternatives_requested=alternatives,alternatives_supported=len(points)==2)
+            return accepted
         except (KeyError,ValueError,IndexError,OSError) as exc:
             raise RoutingError('Invalid routing response or missing data manifest',502) from exc

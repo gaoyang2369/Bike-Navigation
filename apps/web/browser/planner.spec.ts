@@ -70,7 +70,12 @@ test("snapped route pins, road HUD, expandable audit and clear action", async ({
   await expect(page.getByTestId("road-hud")).toContainText(
     (await page.getByTestId("road-readout").textContent())!,
   );
-  await page.locator(".route-details summary").click();
+  await page.locator(".drawer").evaluate((drawer) => {
+    drawer.scrollTop = 0;
+  });
+  expect(await page.locator(".drawer").evaluate((drawer) => drawer.scrollTop)).toBe(0);
+  await page.locator(".route-details summary").evaluate((summary: HTMLElement) => summary.click());
+  await expect(page.locator(".audit-intro")).toBeInViewport();
   await expect(page.getByTestId("active-version")).toBeInViewport();
   await page.getByRole("button", { name: "改路线" }).click();
   await page.getByRole("button", { name: "清空重选" }).click();
@@ -95,7 +100,7 @@ test("map-to-profile selection, waypoint edits and reversal create fresh real pl
       const b = element.getBoundingClientRect(),
         ctx = element.getContext("2d")!;
       const pixels = ctx.getImageData(0, 0, element.width, element.height).data;
-      for (let y = 180; y < 700; y++)
+      for (let y = 400; y < 700; y++)
         for (let x = 500; x < 1250; x++) {
           const px = Math.round(((x - b.left) * element.width) / b.width),
             py = Math.round(((y - b.top) * element.height) / b.height);
@@ -116,10 +121,14 @@ test("map-to-profile selection, waypoint edits and reversal create fresh real pl
   );
   // Nearby background point stays within snap range but avoids the interactive route stroke.
   await page.mouse.click(pixel.x + 15, pixel.y);
+  const viaPlan = page.waitForResponse((r) => r.url().endsWith("/api/v1/plan") && r.request().method() === "POST");
   await page.getByRole("button", { name: "加为途经点" }).click();
   await expect(page.locator(".route-heading")).toBeVisible({ timeout: 20000 });
   await expect(page.getByTestId("active-version")).not.toHaveText(oldVersion!);
-  await expect(page.getByRole("tab")).toHaveCount(0);
+  const via = await (await viaPlan).json();
+  expect(via.routing_engine.strategies_requested).toEqual(["balanced", "less_climb", "greenway"]);
+  expect(via.candidates.every((r: { snapped_waypoints: number[][] }) => r.snapped_waypoints.length === 3)).toBe(true);
+  await expect(page.getByRole("tab")).toHaveCount(via.candidates.length);
   const viaVersion = await page.getByTestId("active-version").textContent();
   await page.getByRole("button", { name: "改路线" }).click();
   await page.getByRole("button", { name: "删除途经点1" }).click();
@@ -140,7 +149,8 @@ test("mobile real plan, candidate switch, curve-map sync, climb and versioned do
   await expect(page.getByRole("heading", { name: "骑向深圳" })).toBeVisible();
   await page.screenshot({ path: "../../data/processed/m1b/mobile-empty.png" });
   await page.getByRole("button", { name: /在山路里找点挑战/ }).click();
-  await expect(page.getByRole("tab", { name: /备选 1/ })).toBeVisible({
+  const alternativeTab = page.getByRole("tab").nth(1);
+  await expect(alternativeTab).toBeVisible({
     timeout: 20000,
   });
   await expect
@@ -152,7 +162,7 @@ test("mobile real plan, candidate switch, curve-map sync, climb and versioned do
     path: "../../data/processed/m1b/mobile-planned.png",
   });
   const primary = await page.getByTestId("active-version").textContent();
-  await page.getByRole("tab", { name: /备选 1/ }).click();
+  await alternativeTab.click();
   const alternative = await page.getByTestId("active-version").textContent();
   expect(primary).not.toBe(alternative);
   const slider = page.getByRole("slider");
@@ -230,7 +240,7 @@ test("desktop responsive layout, available tiles and disabled unconfigured Carto
   await selector.selectOption("osm");
   await expect(selector.locator('option[value="carto"]')).toBeDisabled();
   await page.getByRole("button", { name: /从海风，骑向城市/ }).click();
-  await expect(page.getByRole("tab", { name: /主路线/ })).toBeVisible({
+  await expect(page.getByRole("tab", { name: /综合推荐/ })).toBeVisible({
     timeout: 20000,
   });
   await expect
@@ -249,4 +259,49 @@ test("desktop responsive layout, available tiles and disabled unconfigured Carto
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
+});
+
+test("Shijing to Dameisha shows all strategies and draws the 101 m destination snap above the route", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/");
+  await page.getByRole("combobox", { name: "起点" }).fill("石井地铁站");
+  await page.getByRole("option", { name: /^石井地铁站/ }).first().click();
+  await page.getByRole("combobox", { name: "终点" }).fill("大梅沙");
+  await page.getByRole("option", { name: /^大梅沙\s/ }).first().click();
+  const planned = page.waitForResponse((r) => r.url().endsWith("/api/v1/plan") && r.request().method() === "POST");
+  await page.getByRole("button", { name: "规划骑行路线 →" }).click();
+  const route = (await (await planned).json()).candidates[0];
+  expect(Math.round(route.snap_distances_m.at(-1))).toBe(101);
+  await expect(page.getByRole("tab")).toHaveCount(3);
+  await expect(page.getByRole("tab", { name: /综合推荐/ })).toBeVisible();
+  await expect(page.getByRole("tab", { name: /少爬坡优先/ })).toBeVisible();
+  await expect(page.getByRole("tab", { name: /绿道休闲/ })).toBeVisible();
+  await expect(page.locator(".access-warning").filter({ hasText: "06:00–18:00" })).toBeVisible();
+  await expect(page.locator(".candidate-delta .metric-unit").first()).toHaveCSS("white-space", "nowrap");
+  const line = page.locator(".snap-connector-destination");
+  const dot = page.locator(".snap-original-destination");
+  await expect(line).toBeVisible();
+  await expect(dot).toBeVisible();
+  await expect(line).toHaveAttribute("stroke-dasharray", "2 2");
+  const marker = page.locator('.route-pin[title="终点"]');
+  const box = (await marker.boundingBox())!;
+  const endpoints = await line.evaluate((path: SVGPathElement) => {
+    const point = (length: number) => path.getPointAtLength(length).matrixTransform(path.getScreenCTM()!);
+    const pane = path.closest(".leaflet-pane")!;
+    const markerPane = document.querySelector(".leaflet-marker-pane")!;
+    const start = point(0), end = point(path.getTotalLength());
+    return {
+      length: path.getTotalLength(),
+      abovePins: +getComputedStyle(pane).zIndex > +getComputedStyle(markerPane).zIndex,
+      start: [start.x, start.y],
+      end: [end.x, end.y],
+    };
+  });
+  expect(endpoints.abovePins).toBe(true);
+  expect(endpoints.length).toBeGreaterThan(3);
+  expect(Math.hypot(endpoints.end[0] - box.x - 14, endpoints.end[1] - box.y - 32)).toBeLessThan(2);
+  const original = (await dot.boundingBox())!;
+  expect(Math.hypot(endpoints.start[0] - original.x - original.width / 2, endpoints.start[1] - original.y - original.height / 2)).toBeLessThan(2);
 });

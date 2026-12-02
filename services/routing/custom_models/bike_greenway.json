@@ -1,0 +1,12 @@
+{
+  "distance_influence": 105,
+  "priority": [
+    {"if": "road_class == CYCLEWAY", "multiply_by": "2.4"},
+    {"else_if": "road_class == LIVING_STREET || road_class == RESIDENTIAL || road_class == SERVICE", "multiply_by": "1.35"},
+    {"if": "bike_network != MISSING", "multiply_by": "1.5"},
+    {"if": "road_class == PRIMARY || max_speed >= 60", "multiply_by": "0.45"},
+    {"else_if": "road_class == SECONDARY", "multiply_by": "0.75"},
+    {"if": "average_slope >= 7 || average_slope <= -7", "multiply_by": "0.45"},
+    {"if": "max_slope >= 12 || max_slope <= -12", "multiply_by": "0.55"}
+  ]
+}

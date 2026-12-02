@@ -2,6 +2,7 @@
 import argparse
 import ipaddress
 import json
+import os
 from pathlib import Path
 import socket
 import subprocess
@@ -12,14 +13,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 import httpx
 import psutil
+from services.routing.client import DEFAULT_URL, RoutingClient
 
 
 def routing_ready():
-    try:
-        response = httpx.get('http://127.0.0.1:8989/info',timeout=1,trust_env=False)
-        return response.status_code==200 and any(p.get('name')=='bike' for p in response.json().get('profiles',[]))
-    except (httpx.HTTPError,ValueError,AttributeError):
-        return False
+    return RoutingClient().status()['ready']
 
 
 def lan_addresses(adapters):
@@ -106,7 +104,9 @@ def main():
     with (logs/'routing-launcher.log').open('w',encoding='utf-8') as routing_log, (logs/'api.log').open('w',encoding='utf-8') as api_log:
         try:
             if routing_ready():
-                print('Reusing GraphHopper at 127.0.0.1:8989 (will not stop it).',flush=True)
+                print(f"Reusing GraphHopper at {os.getenv('BIKE_ROUTING_URL', DEFAULT_URL)}.",flush=True)
+            elif os.getenv('BIKE_ROUTING_URL', DEFAULT_URL) != DEFAULT_URL:
+                raise RuntimeError('Configured BIKE_ROUTING_URL has no ready M2 GraphHopper')
             else:
                 print('Starting GraphHopper...',flush=True)
                 routing = spawn([sys.executable,'scripts/start_routing.py'],routing_log)
@@ -119,7 +119,8 @@ def main():
             deadline = time.monotonic()+30
             while True:
                 try:
-                    response = httpx.get(f'http://127.0.0.1:{args.port}/health',timeout=2,trust_env=False)
+                    response = httpx.get(f'http://127.0.0.1:{args.port}/health',
+                                         params={'include_routes': False},timeout=2,trust_env=False)
                     response.raise_for_status(); health = response.json(); break
                 except (httpx.HTTPError,ValueError):
                     if api.poll() is not None or time.monotonic()>deadline: raise RuntimeError('API startup failed. Inspect data/processed/m1b/api.log')

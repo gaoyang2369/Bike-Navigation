@@ -6,7 +6,9 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import time
+import zipfile
 from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,8 +19,15 @@ BBOX = (113.70, 22.40, 114.68, 22.90)
 GH_VERSION = '10.2'
 JAR_URL = f'https://repo.maven.apache.org/maven2/com/graphhopper/graphhopper-web/{GH_VERSION}/graphhopper-web-{GH_VERSION}.jar'
 PBF_URL = 'https://download.geofabrik.de/asia/china/guangdong-latest.osm.pbf'
-MANIFEST = ROOT/'data/processed/routing-manifest.json'
-POLICY_VERSION = 'sz-bike-access-v3'
+MANIFEST = ROOT/'data/processed/routing-manifest-m2.json'
+POLICY_VERSION = 'sz-bike-access-v4'
+ELEVATION_FORMAT = 'glo30-hgt-v1'
+# Elevated Shennan/Xinzhou interchange spans and ramps. Ground-level links
+# have separate OSM ways. See the police notice and topology audit in M2 evidence.
+SHENNAN_XINZHOU_BLOCKED_WAYS = {
+    96334028, 245389549, 996625934, 996625935, 1050511757,
+    25435186, 25508410, 96334009, 245385220, 245389534, 245389552, 545784772, 545784773,
+}
 
 
 def digest(path, algorithm='sha256'):
@@ -27,6 +36,71 @@ def digest(path, algorithm='sha256'):
         for block in iter(lambda: f.read(1024*1024), b''):
             h.update(block)
     return h.hexdigest()
+
+
+def prepare_elevation(raw, output):
+    """Prepare GraphHopper 10.2's local-only HGT provider inputs from GLO-30."""
+    import numpy as np
+    import rasterio
+    from rasterio.windows import Window
+
+    tiles = ('N22E113', 'N22E114')
+    manifest = json.loads((raw/'m0-manifest.json').read_text(encoding='utf-8'))['dem']
+    checksums = {t['file'].replace('\\', '/').rsplit('/', 1)[-1]: t['sha256'] for t in manifest}
+    sources = {
+        tile: raw/f'Copernicus_DSM_COG_10_N22_00_E{tile[-3:]}_00_DEM.tif'
+        for tile in tiles
+    }
+    inputs = {p.name: digest(p) for p in sources.values()}
+    if any(checksums.get(name) != sha for name, sha in inputs.items()):
+        raise ValueError('Local GLO-30 checksums do not match the verified manifest')
+    stamp = output/'manifest.json'
+    files = {tile: output/f'{tile}.hgt.zip' for tile in tiles}
+    old = json.loads(stamp.read_text(encoding='utf-8')) if stamp.exists() else {}
+    if (old.get('format') == ELEVATION_FORMAT and old.get('sources') == inputs
+            and all(p.is_file() and digest(p) == old.get('files', {}).get(p.name) for p in files.values())):
+        return (*sources.values(), *files.values(), stamp)
+
+    output.mkdir(parents=True, exist_ok=True)
+    for tile, source in sources.items():
+        with rasterio.open(source) as ds:
+            grid = (*ds.xy(0, 0), *ds.res)
+            if (ds.shape != (3600, 3600) or ds.crs.to_epsg() != 4326
+                    or not np.allclose(grid, (int(tile[-3:]), 23, 1/3600, 1/3600), rtol=0, atol=1e-10)):
+                raise ValueError(f'Unexpected GLO-30 grid in {source.name}')
+            values = ds.read(1, masked=True).filled(np.nan)
+        heights = np.empty((3601, 3601), dtype='>i2')
+        with np.errstate(invalid='ignore'):
+            heights[:3600, :3600] = np.where(np.isfinite(values), np.rint(values), -32768)
+        # Both GLO-30 grids already align to arc-second sample posts. HGT
+        # includes the shared east/south posts missing from the GeoTIFF grid.
+        if tile == tiles[0]:
+            with rasterio.open(sources[tiles[1]]) as ds:
+                east = ds.read(1, window=Window(0, 0, 1, 3600), masked=True).filled(np.nan)[:, 0]
+            heights[:-1, -1] = np.where(np.isfinite(east), np.rint(east), -32768)
+        else:
+            heights[:-1, -1] = heights[:-1, -2]
+        heights[-1] = heights[-2]
+        target = files[tile]
+        with tempfile.NamedTemporaryFile(dir=output, suffix='.part', delete=False) as file:
+            part = Path(file.name)
+            with zipfile.ZipFile(file, 'w') as zipped:
+                zipped.writestr(zipfile.ZipInfo(f'{tile}.hgt'), heights.tobytes())
+        try:
+            part.replace(target)
+        finally:
+            part.unlink(missing_ok=True)
+
+    record = dict(format=ELEVATION_FORMAT, sources=inputs,
+                  files={p.name: digest(p) for p in files.values()})
+    with tempfile.NamedTemporaryFile(mode='w', dir=output, suffix='.part', encoding='utf-8', delete=False) as file:
+        part = Path(file.name)
+        json.dump(record, file, indent=2)
+    try:
+        part.replace(stamp)
+    finally:
+        part.unlink(missing_ok=True)
+    return (*sources.values(), *files.values(), stamp)
 
 
 def in_bounds(lon, lat):
@@ -107,7 +181,7 @@ def bike_input(source, destination):
     excluded = 0
     with osmium.SimpleWriter(str(part),overwrite=True) as writer:
         for obj in osmium.FileProcessor(source):
-            if obj.is_way() and blocked(dict(obj.tags)):
+            if obj.is_way() and (obj.id in SHENNAN_XINZHOU_BLOCKED_WAYS or blocked(dict(obj.tags))):
                 tags = dict(obj.tags)
                 tags['bicycle'] = 'no'
                 writer.add_way(obj.replace(tags=tags)); excluded += 1
@@ -123,6 +197,7 @@ def main():
     args = parser.parse_args()
     raw, processed = ROOT/'data/raw', ROOT/'data/processed'
     processed.mkdir(parents=True,exist_ok=True)
+    prepare_elevation(raw, processed/'gh-elevation')
     jar, pbf = raw/f'graphhopper/graphhopper-web-{GH_VERSION}.jar', raw/'guangdong-latest.osm.pbf'
     if args.refresh:
         for p in (jar.with_suffix('.jar.sha1'), pbf.with_suffix('.pbf.md5')):
@@ -130,8 +205,9 @@ def main():
     download(JAR_URL,jar,'.sha1','sha1')
     download(PBF_URL,pbf,'.md5','md5')
     signature = dict(source_sha256=digest(pbf),bbox=BBOX,policy=POLICY_VERSION)
-    old = json.loads(MANIFEST.read_text(encoding='utf-8')) if MANIFEST.exists() else {}
-    clipped, bike = processed/'shenzhen.osm.pbf', processed/'shenzhen-bike.osm.pbf'
+    previous_manifest = MANIFEST if MANIFEST.exists() else processed/'routing-manifest.json'
+    old = json.loads(previous_manifest.read_text(encoding='utf-8')) if previous_manifest.exists() else {}
+    clipped, bike = processed/'shenzhen.osm.pbf', processed/'shenzhen-m2-bike.osm.pbf'
     if old.get('signature') == json.loads(json.dumps(signature)) and all(p.exists() and digest(p)==old.get(k,{}).get('sha256') for p,k in ((clipped,'extract'),(bike,'bike_extract'))):
         print(json.dumps(dict(status='cached',**old),ensure_ascii=True)); return
     start = time.perf_counter()

@@ -38,16 +38,17 @@ Bike-Navigation/
     └── progress/              # 进度与交接 — current status & session handoff log
 ```
 
-## Getting Started (M1-C Web Planner)
+## Getting Started (M2 Web Planner)
 
 1. Read [AGENTS.md](AGENTS.md) for non-negotiable engineering, licensing, CRS, and Git rules.
-2. Review [current status](docs/progress/status.md) and [M1-C route quality comparison](docs/evidence/m1c-routing-quality.md). Native routing, POI and DEM setup is documented in [M1-A verification](docs/evidence/m1a-verification.md).
-3. With M1-A local data ready, install/build the Web app once, then launch from the repository root:
+2. Review the [current status](docs/progress/status.md) and [M2 routing results](docs/evidence/m2-multi-strategy-routing.md). Run the [M1-A data setup](docs/evidence/m1a-verification.md) in order, starting with both verified GLO-30 GeoTIFFs.
+3. Once the OSM extract, POI index and DEM are available, prepare the M2 bicycle extract, build the web app and launch from the repository root. The launcher verifies the offline elevation cache and builds the M2 graph on first start.
 
 ```powershell
+.\.venv\Scripts\python.exe scripts/setup_shenzhen_routing.py
 npm.cmd --prefix apps/web ci
 npm.cmd --prefix apps/web run build
 .\.venv\Scripts\python.exe scripts/start_app.py
 ```
 
-Open the printed WLAN URL on the same Wi-Fi: search or pick locations → plan → inspect slopes and climbs → export the active route's GPX. Device import and field accuracy remain subject to physical testing. See [Web app instructions](apps/web/README.md) for development, optional Carto configuration and checks.
+Open the printed WLAN URL on the same Wi-Fi. Choose locations, compare the available routing strategies and slopes, then export the active candidate's GPX. Device import and field accuracy remain subject to physical testing. See the [Web app instructions](apps/web/README.md) for development, optional Carto configuration and checks.
