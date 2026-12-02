@@ -4,7 +4,8 @@ import os
 from pathlib import Path
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse, Response
+from fastapi.responses import HTMLResponse, Response, FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from services.api import store
 from services.api import geocode
@@ -12,6 +13,8 @@ from services.api.planning import Planner, dem_status
 from services.routing.client import RoutingError
 from services.api.gpx import export_gpx
 from services.elevation.core import VERSION, runs
+
+WEB_DIST = Path(__file__).resolve().parents[2]/'apps/web/dist'
 
 SHARE_SCRIPT = '''<script>
 document.querySelectorAll('[data-share-route]').forEach(async button => {
@@ -74,8 +77,10 @@ class PlanRequest(BaseModel):
     alternatives: bool = True
 
 
-def create_app(directory=store.DEFAULT,planner=None,poi_path=geocode.DEFAULT):
-    app = FastAPI(title='Bike-Navigation M1-A')
+def create_app(directory=store.DEFAULT,planner=None,poi_path=geocode.DEFAULT,web_dist=WEB_DIST):
+    app = FastAPI(title='Bike-Navigation')
+    web_dist = Path(web_dist)
+    app.mount('/assets',StaticFiles(directory=web_dist/'assets',check_dir=False),name='web-assets')
     planner = planner or Planner()
     app.add_middleware(CORSMiddleware,
         allow_origins=os.getenv('BIKE_CORS_ORIGINS','http://localhost:5173,http://127.0.0.1:5173').split(','),
@@ -113,6 +118,11 @@ def create_app(directory=store.DEFAULT,planner=None,poi_path=geocode.DEFAULT):
                                  'X-Route-Version':identity, 'Cache-Control':'no-store'})
     @app.get('/',response_class=HTMLResponse)
     def home():
+        if (web_dist/'index.html').is_file():
+            return FileResponse(web_dist/'index.html',headers={'Cache-Control':'no-cache'})
+        return HTMLResponse('<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>骑向深圳 · 构建前端</title><h1>前端尚未构建</h1><p>在 apps/web 目录执行 npm ci 和 npm run build，然后刷新此页。</p><a href="/debug/m0">M0 内部检验页</a></html>',status_code=503)
+    @app.get('/debug/m0',response_class=HTMLResponse)
+    def debug_m0():
         report = Path(directory)/'report.json'
         if report.exists():
             identity = json.loads(report.read_text(encoding='utf-8'))['route_version_id']

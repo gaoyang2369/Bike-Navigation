@@ -4,6 +4,18 @@
 
 ---
 
+## 2026-12-02 — M1-B 手机 Web 规划闭环交付
+
+- 基于已审阅 M1-A，完成 `apps/web/` React / TypeScript / Leaflet 全屏规划页：中文防抖搜索、地图起终点/途经点、定位拒绝退路、互换、三个实时规划快捷入口、Canvas 坡度分色与候选切换、移动抽屉、双向曲线、爬坡聚焦、末步版本一致 GPX 与渐进分享。
+- 所有编辑立即废弃旧候选；迟到响应与下载二次核验防旧版导出。未知段留白、负/零海拔有效、累计爬升与净高差分列，未知路面不冒充铺装，系统分享不冒充码表导入。
+- FastAPI 同源 `/` / `/assets/*`；原页转 `/debug/m0`。`scripts/start_app.py` 自动启动/复用 GraphHopper、API 监听 0.0.0.0、打印物理 WLAN 地址、Ctrl+C 清理自有进程树，实测相关端口无残留。
+- 实测 21 Vitest、4 Chromium 真后端浏览器场景、56 pytest（1 条既有 Starlette 弃用警告）、3 组真实搜索→规划→GPX 全通过，8 GPX 通过 XSD/逐点与版本校验。构建合计 426,516 B；详见 [M1-B 完整证据](../evidence/m1b-verification.md)。
+- 截图核验发现 CARTO 无 key 已返回水印占位图，按当前官方要求改为默认 CyclOSM / OSM 可切换；Carto 适配保留，未配置 key 禁用，带 key 瓦片待验证。没有注册/购买外部服务。Edge 自动化启动退出，验证实际使用 Chromium，不宣称 Edge 或小米实机已过。
+- 日常命令 `.\.venv\Scripts\python.exe scripts/start_app.py`；首次 npm ci + build。手机同 Wi-Fi 打开打印地址（本轮 WLAN 10.154.76.250），搜索/选点→规划→看坡→末步导出→iGPSPORT 手动导入→蓝牙同步 BSC300，实机流程仍待用户核验。
+- 用户明确授权创建 `feat/m1b-web-planner-ui`、Conventional Commit 并推送；包含用户提供的 M1-B 任务书。依赖、dist、日志、截图、大地理数据和 SQLite 不入 Git。后续：审阅 UI、真实小米与 BSC300 文件交付、正式样本 / holdout 和实骑坡度校准。
+
+---
+
 ## 2026-12-02 — M1-A 自动算路与搜索后端交付
 
 - 按 A1–A4 完成，未开发 `apps/web/`。`m1-v0.2` 将距离平滑曲线与累计升降滞回分开；SZ-01 两坡最陡 100 m 从 5.925% / 6.107% 恢复为 10.325% / 9.923%，已知估计爬升 152.498 m。

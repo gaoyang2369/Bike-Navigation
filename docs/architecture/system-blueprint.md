@@ -52,7 +52,7 @@ flowchart LR
 
 ## 4. 路线版本一致性原则（Version Consistency）
 
-- 每次新增/移动途经点、重新规划或切换备选路线，都必须生成新的 `route_version_id`。
+- 每次新增/移动/删除途经点或重新规划，都必须生成新的不可变 `route_version_id`；切换备选时激活该候选已经分配的独立版本，不能继续导出先前候选。
 - 页面地图轨迹、距离/爬升摘要、海拔曲线、主要爬坡列表以及下载的 GPX 文件，**必须严格由同一个 `route_version_id` 生成**。
 - 下载按钮在任何竞态或重算状态下都不得导出上一次算路的旧结果。
 
@@ -67,4 +67,14 @@ flowchart LR
 - 原始深圳提取文件保留完整途经路段与引用节点。单独的 `shenzhen-bike.osm.pbf` 将已知禁骑/推行/私人/未核实条件与营业时间路段标为自行车不可通行；不推断未知路面为铺装。配置禁止 motorway、trunk、steps、ferry，禁止逆向骑行。临时管制与 OSM 缺失仍需实地核验。
 - 备选去重以原几何边（经纬度保留 5 位）的共享长度判断：共享超过较短路线的 90%，或候选独有长度不足 `max(300 m,5%)` 即丢弃。该阈值版本为 `sz-bike-access-v2`，不是“全城最优”保证。
 - `GET /health` 的 `routing.ready`、`poi_index.ready/count`、`dem.ready` 分别报告依赖状态；顶层 `status=ok` 仅指 API 存活。依赖失败规划返回 503，非法输入/无路/吸附过远为 422，引擎协议异常为 502；不存在的版本为 404。
-- M1-B 生产静态前端采用同源；开发默认允许 `localhost:5173` 与 `127.0.0.1:5173` 的 GET/POST。局域网开发可通过 `BIKE_CORS_ORIGINS` 指定明确来源，不开放带凭据的通配 CORS。本次未开发 `apps/web/`。
+- M1-B 静态前端采用同源；开发默认允许 `localhost:5173` 与 `127.0.0.1:5173` 的 GET/POST。局域网开发可通过 `BIKE_CORS_ORIGINS` 指定明确来源，不开放带凭据的通配 CORS。
+
+## 6. M1-B 页面、状态与启动契约
+
+- `apps/web/` 使用 Vite / React / TypeScript / Leaflet；`GET /` 返回 dist/index.html，`/assets/*` 为同源静态资源。未构建首页返回 503 和构建命令；内部旧页迁至 `/debug/m0`，不影响版本 JSON 与 GPX API。
+- 页面选中的候选对象是地图、统计、曲线、爬坡与导出的唯一数据源。海拔曲线与地图使用同一索引定位到 `geometry_wgs84` 原点；不得用显示平滑重新计算路线或海拔。
+- 编辑或开始重算时立即清除旧候选，禁止导出；请求取消 + 代次 ID 丢弃迟到结果。GPX 下载前后都核验当前激活 ID，并校验响应 `X-Route-Version`。文件分享不代表已导入。
+- 备选差值保留当次主线基准；途经点最多 8 个，加/删即重算，有途经点返回一条路线。坐标使用搜索或浏览器 WGS84 / 手选结果，无 GCJ-02 适配。
+- 默认 CyclOSM，支持 OSM；Carto 需 `VITE_CARTO_BASEMAP_KEY` 构建配置，未提供时禁用，防止当前无 key 服务返回水印占位图。外部瓦片网络不作为本地搜索/算路/下载的硬依赖；保留屏幕署名，无瓦片批量缓存。
+- `scripts/start_app.py` 验证/复用 8989 `/info` 的 bike profile，未就绪则启动原生路由；启动 FastAPI `0.0.0.0:8000`，检查 routing / poi_index / dem 均 ready，打印物理 WLAN IPv4。Ctrl+C 只清理本脚本启动的服务，不结束复用的引擎。
+- 复现、测试与实机限制见 [M1-B 验证记录](../evidence/m1b-verification.md)。

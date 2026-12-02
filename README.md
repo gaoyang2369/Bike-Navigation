@@ -38,8 +38,16 @@ Bike-Navigation/
     └── progress/              # 进度与交接 — current status & session handoff log
 ```
 
-## Getting Started (Current Phase: M0 Pre-Development)
+## Getting Started (M1-B Web Planner)
 
 1. Read [AGENTS.md](AGENTS.md) for non-negotiable engineering, licensing, CRS, and Git rules.
-2. Review [docs/progress/status.md](docs/progress/status.md) and [docs/plans/milestones.md](docs/plans/milestones.md) for current status and M0 entry tasks.
-3. Follow M0 first: validate one traceable Shenzhen route -> elevation analysis -> GPX 1.1 export -> physical BSC300 import before building full UI workflows.
+2. Review [current status](docs/progress/status.md) and [M1-B verification](docs/evidence/m1b-verification.md). Native routing, POI and DEM setup is documented in [M1-A verification](docs/evidence/m1a-verification.md).
+3. With M1-A local data ready, install/build the Web app once, then launch from the repository root:
+
+```powershell
+npm.cmd --prefix apps/web ci
+npm.cmd --prefix apps/web run build
+.\.venv\Scripts\python.exe scripts/start_app.py
+```
+
+Open the printed WLAN URL on the same Wi-Fi: search or pick locations → plan → inspect slopes and climbs → export the active route's GPX. Device import and field accuracy remain subject to physical testing. See [Web app instructions](apps/web/README.md) for development, optional Carto configuration and checks.

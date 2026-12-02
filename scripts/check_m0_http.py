@@ -34,7 +34,7 @@ def main():
                 time.sleep(.1)
         else:
             raise RuntimeError('Server did not become ready')
-        with urlopen(base+'/') as response:
+        with urlopen(base+'/debug/m0') as response:
             assert report['route_version_id'] in response.read().decode()
         with urlopen(base+'/api/v1/routes/'+report['route_version_id']) as response:
             route = json.load(response)

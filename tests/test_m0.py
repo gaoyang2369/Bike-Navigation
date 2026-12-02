@@ -97,7 +97,7 @@ def test_api_versions_and_404(tmp_path):
             assert response.content == export_gpx(route)
             assert response.headers['content-type'] == 'application/gpx+xml; charset=utf-8'
             assert ident in response.headers['content-disposition']
-            assert ident in client.get('/').text
+            assert ident in client.get('/debug/m0').text
         assert client.get('/api/v1/routes/missing').status_code == 404
         assert client.get('/api/v1/routes/missing/gpx').status_code == 404
         assert client.get('/health').json()['analysis_params_version'] == 'm1-v0.2'
