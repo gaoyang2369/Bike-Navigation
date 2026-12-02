@@ -100,7 +100,7 @@ def test_api_versions_and_404(tmp_path):
             assert ident in client.get('/').text
         assert client.get('/api/v1/routes/missing').status_code == 404
         assert client.get('/api/v1/routes/missing/gpx').status_code == 404
-        assert client.get('/health').json()['analysis_params_version'] == 'm0-v0.1'
+        assert client.get('/health').json()['analysis_params_version'] == 'm1-v0.2'
     corrupt = copy.deepcopy(r)
     corrupt['name'] = 'changed'
     with pytest.raises(ValueError):

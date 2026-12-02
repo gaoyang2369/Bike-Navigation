@@ -1,36 +1,31 @@
 # 当前进度与状态（Project Status）
 
-> 最后更新：2026-12-02
-> 当前阶段：**M0-B 真实路线、GPX 与工程验证通过；BSC300 实机待测，M0 尚未最终验收**
+> 最后更新：2026-12-02  
+> 当前阶段：**M1-A 后端实现与真实验证通过，待审阅；下一步 M1-B 手机端交互规划 UI**
 
 ## 1. 里程碑看板
 
 | 里程碑 | 状态 | 说明 |
 | --- | :---: | --- |
-| Project Init（目录、规范、文档体系） | 已完成 | 已初始化 Git 仓库、目录骨架、`AGENTS.md` 及 6 大类 `docs/` 基线文档 |
-| M0 最小验证 | 待实机验收 | 真实 SZ-01、GPX、32 项测试与 HTTP 通过；BSC300 待测 |
-| M1 规划闭环 | 未开始 | 依赖 M0 通过 |
-| M2 路线比较与修改 | 未开始 | 依赖 M1 通过 |
-| M3 深圳设备试用 | 未开始 | 依赖 M2 通过 |
+| Project Init（目录、规范、文档体系） | 已完成 | 已初始化 Git、精简 `AGENTS.md`（39 行）及 6 大类 `docs/` |
+| M0 核心底座（DEM + 高程 + GPX 1.1） | 底座就绪 | 真实 GLO-30 切片、不可变版本存储、官方 XSD GPX 导出已验证；单调爬坡拉直 Bug 已在 M1-A 修复，历史快照保留 |
+| **M1-A 自动算路与搜索后端** | **实现与验证通过，待审阅** | `m1-v0.2`、原生 GraphHopper 10.2 + LM、70,523 条本地地点、搜索/规划 API；53 项测试、3 组真实 HTTP 链路/8 个 GPX 通过；[证据](../evidence/m1a-verification.md) |
+| **M1-B 手机端规划导航页面** | 紧接 M1-A | `apps/web/` 交互地图 + 目的地搜索/选点 + 坡度着色路线 + 联动海拔曲线 + 爬坡卡片 + 末步 GPX 导出 |
+| M2 备选对比与途经点微调 | 待开始 | 依赖 M1 |
+| M3 BSC300 交付与深圳实骑校准 | 待开始 | 用 M1 真实规划路线统一测试 BSC300 导入（R5–R7）与 ~10 组样本校准（R2–R4、R8） |
 
-## 2. 开发前上下文（历史记录；语言栈现已按任务确认）
+## 2. 2026-12-02 方向校准要点
 
-在正式写第一行 M0 业务代码前，建议确认以下 3 件小事（不阻塞，几分钟即可定）：
+用户真机打开 M0 局域网验证页后，明确指出方向偏差：
+- 当前页面仅展示单条固定路线的原始 JSON 审计信息与 GPX 下载链接，没有地图、没有输入目的地、不能自动规划路线，偏离了“先做好骑行规划导航体验，再在最后一步导出 GPX”的初衷。
+- **调整方案**：保留 M0 已验证的高程/版本/GPX 底座，立即跳过静态单路线演示，优先交付 **M1 完整骑行规划体验**（先 M1-A 后端自动算路与搜索，再 M1-B 手机端现代交互规划界面），随后直接用规划出的真实路线完成 BSC300 导入和实骑验证。
 
-1. **后端/分析语言栈偏好**：`services/api` 与 `services/elevation` 推荐采用 **Python (FastAPI + rasterio/pyproj/gpxpy)**（地理栅格与高程科学计算生态最顺手），前端 `apps/web` 采用 **Vite + TypeScript + React (或 Vue)**，算路 `services/routing` 运行 **GraphHopper (Java/Docker)**。需确认你对这套技术栈是否满意及本机环境（Python / Node / Docker or Java）是否就绪。
-2. **M0 首条验证路线选定**：确定 1 条你熟悉且方便近期在小米 13 Ultra + BSC300 上验证的深圳路线（例如约 10–30 km，含明显坡段更佳），同步启动 `R1` / `R5` / `R6`。
-3. **本机数据准备**：下载深圳及周边缓冲区的 OSM `.osm.pbf` 切片和对应经纬度范围的 Copernicus GLO-30 `.tif` 切片到 `data/raw/`。
+## 3. 下一步行动清单
 
-## 3. 下一步行动清单（M0）
+详细技术方案与验收标准见 [docs/plans/m1-routing-and-ui-brief.md](../plans/m1-routing-and-ui-brief.md)。
 
-详细执行规范见 [docs/plans/m0-execution-brief.md](../plans/m0-execution-brief.md)。
-
-- [x] 搭建本地 Python 3.13 环境并实现 `services/elevation`、`services/api` 与 `scripts/fetch_m0_data.py`；32 项测试通过
-- [x] 完成 `R1` 核查：确认深圳真实路线来源与 Copernicus GLO-30 切片来源、许可、WGS84 坐标对齐
-- [x] 跑通单条深圳真实路线的高程重采样、平滑、100 m 坡度统计、桥隧/缺测处理与 GPX 1.1 生成及 XSD 校验
-- [ ] 通过自动化测试与审阅后，在小米 13 Ultra + iGPSPORT App + BSC300 上完成 `M0-T01` 实机导入与导航验证，回填 `docs/evidence/bsc300-compatibility-log.md`
-
-首轮保留的改动已纳入本次用户授权的 feat/m0-minimal-verification 分支交付。完整安装、测试、数据恢复、局域网启动命令及真实输出见 [M0 运行记录](../evidence/m0-runbook.md)，实现约定见 [M0 架构补充](../architecture/m0-implementation.md)。合成数据与真实输出隔离，默认流水线缺真实路线时明确失败，默认页面不提供合成路线下载。
-
-
-当前报告与手机步骤见 [M0-B 验证](../evidence/m0b-verification.md)。
+- [x] **M1-A**：修复 `services/elevation/core.py` 单调爬坡拉直 Bug（`m1-v0.2`）；SZ-01 两坡最陡 100 m 为 10.325% / 9.923%
+- [x] **M1-A**：广东 PBF 校验与深圳裁剪、Java 25 原生 GraphHopper 10.2、6 个 LM 子网；自动桥隧标记与实质备选过滤
+- [x] **M1-A**：70,523 条本地 WGS84 地点、可选 Photon 降级、geocode/plan/health、不可变 `v1-*` 快照与历史 `m0-*` 兼容
+- [ ] **M1-B**：在 `apps/web/` 构建手机优先的骑行规划页面（Leaflet + WGS84 骑行底图 + 搜索/地图选点 + 坡度着色 + 图谱联动曲线 + 爬坡列表 + 末步 GPX 下载）
+- [ ] **M3 实机**：在小米 13 Ultra 上直接规划真实深圳路线，核验体验后导出 GPX 测试 BSC300

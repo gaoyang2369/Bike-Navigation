@@ -4,6 +4,34 @@
 
 ---
 
+## 2026-12-02 — M1-A 自动算路与搜索后端交付
+
+- 按 A1–A4 完成，未开发 `apps/web/`。`m1-v0.2` 将距离平滑曲线与累计升降滞回分开；SZ-01 两坡最陡 100 m 从 5.925% / 6.107% 恢复为 10.325% / 9.923%，已知估计爬升 152.498 m。
+- Java 25 原生 GraphHopper 10.2，广东源通过官方摘要校验，深圳完整 way 裁剪 33,082,924 字节；保守自行车副本、LM 6 子网、原生 JVM 内存监测和输入签名检查。冷就绪 12.268 s / 1.197 GB RSS，热就绪约 1.84 s / 280 MB RSS。
+- 本地 OSM SQLite 70,523 条，支持中文检索和可选 Photon 失败降级；新增 geocode/plan/health，保留历史 `m0-*`，新规划不可变 `v1-*`，含桥隧、路面未知比例、差值、GPX URL 和全部 M1-B 字段。原始图/PBF 签名不同则拒绝规划。
+- 53 项测试通过（1 条 Starlette 弃用警告）；真实 SZ-01 流水线/HTTP 通过；3 组真实深圳搜索 → 规划 → GPX 链路全部通过，8 候选 GPX 均经官方 XSD 和逐点快照校验。
+- 最差问题与修复记录：数据摘要 URL 重定向、默认 LM 阈值、Windows Java 启动代理和路径分隔符均已处理。城区 DSM 高坡度值、最长 2.370 km 未知高程、碧三路 100% 未知路面、OSM 临时限制/门禁和实机均未冒称验证通过。
+- 交付分支 `feat/m1a-routing-and-search`；用户明确授权提交全部本次代码及已有方向校准文档并推送，禁止直接推 main。数据/JAR/图/SQLite/venv 均不跟踪。
+- 下一步：审阅 [完整实测与复现命令](../evidence/m1a-verification.md)，随后执行 M1-B 手机端交互规划页面；沿用同源或明确开发 CORS。约十组正式样本/Holdout、道路现场核验及小米 13 Ultra → BSC300 与实骑高程校准继续保留给后续阶段。
+
+---
+
+## 2026-12-02 — M0-B 审阅与产品方向校准（转入 M1 规划闭环优先）
+
+### 审阅与校准结论
+1. **M0-B 底座审阅通过**：
+   - `feat/m0-minimal-verification`（`a432a71`）32 项测试、真实 GLO-30 切片、碧三路真实路线与官方 XSD 校验 GPX 1.1 全部复核通过；
+   - 发现 1 个高价值算法缺陷：`services/elevation/core.py` 的 `process()` 对单调爬坡仅保留回撤极值点并线性插值，导致整段连续爬坡被拉直（`steepest_100m == average_grade`），已纳入 M1-A 升级 `m1-v0.2` 修复。
+2. **用户真机反馈与方向校准**：
+   - 手机实看 `http://10.154.76.250:8000/` 后确认：原 M0 静态单路线调试页只有原始 JSON 审计文本与下载链接，缺少地图、目的地搜索与自动算路，偏离了“先做好骑行规划与坡度分析页面，再在最后一步导出 GPX”的核心价值。
+   - 已同步更新 `AGENTS.md`、`docs/plans/milestones.md`、`docs/product/v1-scope-and-flow.md`、`docs/progress/status.md`，并制定 [docs/plans/m1-routing-and-ui-brief.md](../plans/m1-routing-and-ui-brief.md)。
+
+### 下一次会话建议入口
+- 立即执行 **M1-A**（爬坡算法 `m1-v0.2` 修复 + 本地原生 Java 25 深圳 GraphHopper 算路 + 深圳本地 WGS84 地点搜索 + `POST /api/v1/plan`）；
+- M1-A 审阅通过后紧接执行 **M1-B**（`apps/web/` 手机端骑行规划与坡度联动 UI，替换静态 M0 首页）。
+
+---
+
 ## 2026-12-02 — M0-B real route and review fixes
 
 - 已解除真实路线阻塞，交付碧三路 4.367141 km / 379 点 / 26650 字节 GPX，版本 `m0-258c3f0f054de6c973990508`。5 桥段不伪造高程。

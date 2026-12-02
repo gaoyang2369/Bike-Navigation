@@ -14,7 +14,7 @@ def encoded(r):
 def verify(r):
     body = dict(r)
     identity = body.pop('route_version_id')
-    if identity != 'm0-'+hashlib.sha256(encoded(body)).hexdigest()[:24]:
+    if not re.fullmatch(r'(?:m0|v1)-[0-9a-f]{24}',identity) or identity.split('-')[1] != hashlib.sha256(encoded(body)).hexdigest()[:24]:
         raise ValueError('Snapshot identity mismatch')
 
 
@@ -34,7 +34,7 @@ def save(r, directory=DEFAULT):
 
 
 def read(identity, directory=DEFAULT):
-    if not re.fullmatch(r'm0-[0-9a-f]{24}',identity):
+    if not re.fullmatch(r'(?:m0|v1)-[0-9a-f]{24}',identity):
         raise FileNotFoundError(identity)
     r = json.loads((Path(directory)/(identity+'.json')).read_text(encoding='utf-8'))
     verify(r)

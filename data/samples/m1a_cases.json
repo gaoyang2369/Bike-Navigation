@@ -1,0 +1,20 @@
+[
+  {
+    "id": "M1A-01",
+    "category": "coastal urban lowland",
+    "origin": {"q": "深圳湾公园", "osm_id": "relation/8133384"},
+    "destination": {"q": "莲花山公园", "osm_id": "way/41281446"}
+  },
+  {
+    "id": "M1A-02",
+    "category": "hills and sustained climbs",
+    "origin": {"q": "莲花山公园", "osm_id": "way/41281446"},
+    "destination": {"q": "梧桐山社区", "osm_id": "node/7090396472"}
+  },
+  {
+    "id": "M1A-03",
+    "category": "Bisan corridor bridges and climbs",
+    "origin": {"q": "碧三路", "osm_id": "way/1034098626"},
+    "destination": {"q": "盐三路", "osm_id": "way/1255188632"}
+  }
+]

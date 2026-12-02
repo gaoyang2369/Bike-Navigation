@@ -1,0 +1,2954 @@
+{
+  "http": {
+    "status": "PASS",
+    "measured_at": "2026-12-02T02:40:30.940056+00:00",
+    "analysis_params_version": "m1-v0.2",
+    "routing": {
+      "ready": true,
+      "engine": "GraphHopper",
+      "version": "10.2",
+      "profiles": [
+        {
+          "name": "bike"
+        }
+      ]
+    },
+    "poi_index": {
+      "ready": true,
+      "count": 70523,
+      "source_sha256": "ee9360a3511176c51fc4b7889494734de9b4aee29abded71998bf1ccabd35a36"
+    },
+    "dem": {
+      "ready": true,
+      "tiles": 2,
+      "source": "Copernicus DEM GLO-30",
+      "crs": "EPSG:4326"
+    },
+    "cases": [
+      {
+        "id": "M1A-01",
+        "category": "coastal urban lowland",
+        "origin": {
+          "q": "深圳湾公园",
+          "osm_id": "relation/8133384"
+        },
+        "destination": {
+          "q": "莲花山公园",
+          "osm_id": "way/41281446"
+        },
+        "searches": [
+          {
+            "query": "深圳湾公园",
+            "selected": {
+              "id": "relation/8133384",
+              "name": "深圳湾公园",
+              "kind": "park",
+              "lon": 113.9390097,
+              "lat": 22.4850546,
+              "crs": "EPSG:4326",
+              "source": "local_osm"
+            },
+            "elapsed_ms": 32.139600021764636
+          },
+          {
+            "query": "莲花山公园",
+            "selected": {
+              "id": "way/41281446",
+              "name": "莲花山公园",
+              "kind": "park",
+              "lon": 114.0579596,
+              "lat": 22.5620244,
+              "crs": "EPSG:4326",
+              "source": "local_osm"
+            },
+            "elapsed_ms": 32.33020007610321
+          }
+        ],
+        "plan_ms": 1270.0036000460386,
+        "routing_engine": {
+          "engine": "GraphHopper",
+          "version": "10.2",
+          "ready": true,
+          "elapsed_ms": 96.4250999968499,
+          "alternatives_requested": true,
+          "alternatives_supported": true
+        },
+        "candidates": [
+          {
+            "route_version_id": "v1-4dcde017f16714d2af0c7752",
+            "summary": {
+              "distance_m": 23150.095512609525,
+              "known_ascent_m": 229.40890220978213,
+              "known_descent_m": 203.0609445556504,
+              "uncertain_distance_m": 823.8730652903888,
+              "steepest_100m": 19.421423011355934,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "climbs": [
+              {
+                "start_m": 21475.0,
+                "end_m": 22465.948322610737,
+                "length_m": 990.9483226107368,
+                "cumulative_ascent": 25.414832714625764,
+                "net_elevation_gain": 25.414832714625764,
+                "average_grade": 2.5646980911848405,
+                "steepest_100m": 6.823024272918701
+              }
+            ],
+            "delta_vs_primary": {
+              "distance_delta_m": 0.0,
+              "ascent_delta_m": 0.0
+            },
+            "surface_summary": {
+              "by_surface": [
+                {
+                  "surface": "asphalt",
+                  "distance_m": 4189.367085139052,
+                  "fraction": 0.18096543415370203
+                },
+                {
+                  "surface": "cobblestone",
+                  "distance_m": 230.81168802032334,
+                  "fraction": 0.00997022616578854
+                },
+                {
+                  "surface": "paved",
+                  "distance_m": 472.1969580090117,
+                  "fraction": 0.020397192648808418
+                },
+                {
+                  "surface": "paving_stones",
+                  "distance_m": 7381.038859667673,
+                  "fraction": 0.3188340564576646
+                },
+                {
+                  "surface": "unknown",
+                  "distance_m": 10876.680921773466,
+                  "fraction": 0.4698330905740365
+                }
+              ],
+              "unknown_fraction": 0.4698330905740365,
+              "note": "OSM tags only; unknown is not paved"
+            },
+            "uncertain_segments": [
+              {
+                "start_m": 443.8167659790697,
+                "end_m": 529.6882852645837,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 4075.4386420256765,
+                "end_m": 4285.237329333002,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 4678.469056401824,
+                "end_m": 4757.915835200104,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 5347.834106572567,
+                "end_m": 5485.258622976453,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 8596.854199910373,
+                "end_m": 8641.913992456999,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 14201.689672683031,
+                "end_m": 14247.805359113154,
+                "reason": "tunnel",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 14346.505621078366,
+                "end_m": 14386.265714880266,
+                "reason": "tunnel",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 17268.797100552918,
+                "end_m": 17312.960753424533,
+                "reason": "tunnel",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 17617.47823103672,
+                "end_m": 17676.95148249885,
+                "reason": "tunnel",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 18285.82020843954,
+                "end_m": 18312.729436828122,
+                "reason": "tunnel",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 18555.241122074465,
+                "end_m": 18605.09098006887,
+                "reason": "tunnel",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              }
+            ],
+            "snap_distances_m": [
+              23.473793368782044,
+              8.897428316395958
+            ],
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 1739,
+            "gpx_bytes": 120903,
+            "omitted_ele": 89,
+            "gpx_sha256": "8aa15a857cff9083118238d49743d65055b4fbf09f7195491ac4558d97b99dcb"
+          },
+          {
+            "route_version_id": "v1-130aa7ae183ac66128dc6706",
+            "summary": {
+              "distance_m": 20227.84722087804,
+              "known_ascent_m": 160.39035934380124,
+              "known_descent_m": 142.38298030211814,
+              "uncertain_distance_m": 1010.151032980588,
+              "steepest_100m": 12.025006362174043,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "climbs": [
+              {
+                "start_m": 18542.054429079737,
+                "end_m": 19543.700030879252,
+                "length_m": 1001.6456017995151,
+                "cumulative_ascent": 25.879324625408838,
+                "net_elevation_gain": 25.879324625408838,
+                "average_grade": 2.5836807528446304,
+                "steepest_100m": 6.823024272918701
+              }
+            ],
+            "delta_vs_primary": {
+              "distance_delta_m": -2922.2482917314846,
+              "ascent_delta_m": -69.01854286598089
+            },
+            "surface_summary": {
+              "by_surface": [
+                {
+                  "surface": "asphalt",
+                  "distance_m": 5314.368325251779,
+                  "fraction": 0.26272535417246917
+                },
+                {
+                  "surface": "cobblestone",
+                  "distance_m": 230.81168802032334,
+                  "fraction": 0.0114105908305503
+                },
+                {
+                  "surface": "paving_stones",
+                  "distance_m": 4760.295020903528,
+                  "fraction": 0.23533374406695245
+                },
+                {
+                  "surface": "unknown",
+                  "distance_m": 9922.37218670241,
+                  "fraction": 0.49053031093002814
+                }
+              ],
+              "unknown_fraction": 0.49053031093002814,
+              "note": "OSM tags only; unknown is not paved"
+            },
+            "uncertain_segments": [
+              {
+                "start_m": 443.8167659790697,
+                "end_m": 529.6882852645837,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 4075.4386420256765,
+                "end_m": 4285.237329333002,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 4678.469056401824,
+                "end_m": 4757.915835200104,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 5347.834106572567,
+                "end_m": 5485.258622976453,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 8648.281349360796,
+                "end_m": 8915.582559096098,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 9698.157993663488,
+                "end_m": 9800.544984848506,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 11502.507320542905,
+                "end_m": 11630.428650808168,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              }
+            ],
+            "snap_distances_m": [
+              23.473793368782044,
+              8.897428316395958
+            ],
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 1436,
+            "gpx_bytes": 99206,
+            "omitted_ele": 104,
+            "gpx_sha256": "ed125adbc6784360b71a3041282de2ab249adeb7d211fecc6c3f8ecabbfe93f5"
+          },
+          {
+            "route_version_id": "v1-81cf392d61c0b8d4b96f17ef",
+            "summary": {
+              "distance_m": 20014.87159876818,
+              "known_ascent_m": 162.37375356469838,
+              "known_descent_m": 140.02837088760873,
+              "uncertain_distance_m": 882.2297027153255,
+              "steepest_100m": 11.750186602274578,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "climbs": [],
+            "delta_vs_primary": {
+              "distance_delta_m": -3135.223913841346,
+              "ascent_delta_m": -67.03514864508375
+            },
+            "surface_summary": {
+              "by_surface": [
+                {
+                  "surface": "asphalt",
+                  "distance_m": 5236.982043947378,
+                  "fraction": 0.2616545411297912
+                },
+                {
+                  "surface": "cobblestone",
+                  "distance_m": 230.81168802032334,
+                  "fraction": 0.011532009430154361
+                },
+                {
+                  "surface": "paving_stones",
+                  "distance_m": 4760.295020903528,
+                  "fraction": 0.23783789955447437
+                },
+                {
+                  "surface": "unknown",
+                  "distance_m": 9786.78284589695,
+                  "fraction": 0.4889755498855801
+                }
+              ],
+              "unknown_fraction": 0.4889755498855801,
+              "note": "OSM tags only; unknown is not paved"
+            },
+            "uncertain_segments": [
+              {
+                "start_m": 443.8167659790697,
+                "end_m": 529.6882852645837,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 4075.4386420256765,
+                "end_m": 4285.237329333002,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 4678.469056401824,
+                "end_m": 4757.915835200104,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 5347.834106572567,
+                "end_m": 5485.258622976453,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 8648.281349360796,
+                "end_m": 8915.582559096098,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 9698.157993663488,
+                "end_m": 9800.544984848506,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              }
+            ],
+            "snap_distances_m": [
+              23.473793368782044,
+              8.897428316395958
+            ],
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 1417,
+            "gpx_bytes": 97978,
+            "omitted_ele": 96,
+            "gpx_sha256": "9060d2e6293643a1f3c92c58fd5e9355626c453e4e827377bf5164cb5e6d0233"
+          }
+        ]
+      },
+      {
+        "id": "M1A-02",
+        "category": "hills and sustained climbs",
+        "origin": {
+          "q": "莲花山公园",
+          "osm_id": "way/41281446"
+        },
+        "destination": {
+          "q": "梧桐山社区",
+          "osm_id": "node/7090396472"
+        },
+        "searches": [
+          {
+            "query": "莲花山公园",
+            "selected": {
+              "id": "way/41281446",
+              "name": "莲花山公园",
+              "kind": "park",
+              "lon": 114.0579596,
+              "lat": 22.5620244,
+              "crs": "EPSG:4326",
+              "source": "local_osm"
+            },
+            "elapsed_ms": 34.944700077176094
+          },
+          {
+            "query": "梧桐山社区",
+            "selected": {
+              "id": "node/7090396472",
+              "name": "梧桐山社区",
+              "kind": "place",
+              "lon": 114.1880499,
+              "lat": 22.5938264,
+              "crs": "EPSG:4326",
+              "source": "local_osm"
+            },
+            "elapsed_ms": 30.97979980520904
+          }
+        ],
+        "plan_ms": 1330.620399909094,
+        "routing_engine": {
+          "engine": "GraphHopper",
+          "version": "10.2",
+          "ready": true,
+          "elapsed_ms": 63.14260000362992,
+          "alternatives_requested": true,
+          "alternatives_supported": true
+        },
+        "candidates": [
+          {
+            "route_version_id": "v1-a69858e96ed9b08200304dbc",
+            "summary": {
+              "distance_m": 23443.66449886262,
+              "known_ascent_m": 376.63049265793984,
+              "known_descent_m": 363.51095971506464,
+              "uncertain_distance_m": 2370.00266611515,
+              "steepest_100m": 15.100314776062653,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "climbs": [
+              {
+                "start_m": 12700.0,
+                "end_m": 13136.08188538345,
+                "length_m": 436.08188538344984,
+                "cumulative_ascent": 34.28670082092285,
+                "net_elevation_gain": 34.28670082092285,
+                "average_grade": 7.862445556704176,
+                "steepest_100m": 14.151049100435698
+              },
+              {
+                "start_m": 14325.0,
+                "end_m": 14706.776824386896,
+                "length_m": 381.7768243868959,
+                "cumulative_ascent": 24.310616695519656,
+                "net_elevation_gain": 24.310616695519656,
+                "average_grade": 6.367756014147959,
+                "steepest_100m": 15.040188908297353
+              },
+              {
+                "start_m": 15180.14201068931,
+                "end_m": 15949.640547248993,
+                "length_m": 769.498536559684,
+                "cumulative_ascent": 62.66567713419596,
+                "net_elevation_gain": 58.897516791025794,
+                "average_grade": 7.654012839887652,
+                "steepest_100m": 15.100314776062653
+              },
+              {
+                "start_m": 16787.823981497826,
+                "end_m": 17789.759619448327,
+                "length_m": 1001.9356379505007,
+                "cumulative_ascent": 31.703788618607952,
+                "net_elevation_gain": 31.703788618607952,
+                "average_grade": 3.1642540117107036,
+                "steepest_100m": 8.032919428898744
+              }
+            ],
+            "delta_vs_primary": {
+              "distance_delta_m": 0.0,
+              "ascent_delta_m": 0.0
+            },
+            "surface_summary": {
+              "by_surface": [
+                {
+                  "surface": "asphalt",
+                  "distance_m": 2928.5427954313564,
+                  "fraction": 0.12491830343218893
+                },
+                {
+                  "surface": "paving_stones",
+                  "distance_m": 340.12623406878504,
+                  "fraction": 0.014508236717228503
+                },
+                {
+                  "surface": "unknown",
+                  "distance_m": 20174.99546936248,
+                  "fraction": 0.8605734598505825
+                }
+              ],
+              "unknown_fraction": 0.8605734598505825,
+              "note": "OSM tags only; unknown is not paved"
+            },
+            "uncertain_segments": [
+              {
+                "start_m": 707.8813379589992,
+                "end_m": 767.1251968955188,
+                "reason": "tunnel",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 8423.417140862726,
+                "end_m": 9679.116549598466,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 10790.875245975265,
+                "end_m": 11208.020875377975,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 19374.95781582093,
+                "end_m": 19997.440441338873,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 21129.61738960105,
+                "end_m": 21145.04853312329,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              }
+            ],
+            "snap_distances_m": [
+              8.897428316395958,
+              6.5053736608699095
+            ],
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 1711,
+            "gpx_bytes": 118015,
+            "omitted_ele": 168,
+            "gpx_sha256": "1bb37c73a177f038c4b62b044f45c78ac382678b7761c5337b6e6135e9ea9367"
+          },
+          {
+            "route_version_id": "v1-9587937671a6097d3dd8f330",
+            "summary": {
+              "distance_m": 22314.01287891942,
+              "known_ascent_m": 374.19384925933105,
+              "known_descent_m": 321.9759126231784,
+              "uncertain_distance_m": 471.1370133186618,
+              "steepest_100m": 17.61825736363729,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "climbs": [
+              {
+                "start_m": 2320.8562549732133,
+                "end_m": 2818.2273520634244,
+                "length_m": 497.37109709021115,
+                "cumulative_ascent": 31.123990376790363,
+                "net_elevation_gain": 31.05635992685954,
+                "average_grade": 6.244102262586172,
+                "steepest_100m": 13.315686010054264
+              },
+              {
+                "start_m": 3299.0325430815033,
+                "end_m": 3900.0,
+                "length_m": 600.9674569184967,
+                "cumulative_ascent": 32.090966033935544,
+                "net_elevation_gain": 32.090966033935544,
+                "average_grade": 5.339884159199609,
+                "steepest_100m": 7.530871969279203
+              },
+              {
+                "start_m": 11585.375714747059,
+                "end_m": 12816.866416567102,
+                "length_m": 1231.490701820043,
+                "cumulative_ascent": 36.19185829162598,
+                "net_elevation_gain": 36.19185829162598,
+                "average_grade": 2.938865737121471,
+                "steepest_100m": 17.61825736363729
+              },
+              {
+                "start_m": 15036.319132077235,
+                "end_m": 15500.0,
+                "length_m": 463.6808679227652,
+                "cumulative_ascent": 23.142301559448242,
+                "net_elevation_gain": 22.528980255126953,
+                "average_grade": 4.858725432441086,
+                "steepest_100m": 8.841223014470046
+              },
+              {
+                "start_m": 18600.0,
+                "end_m": 19234.545088869232,
+                "length_m": 634.5450888692321,
+                "cumulative_ascent": 23.6448129926409,
+                "net_elevation_gain": 23.6448129926409,
+                "average_grade": 3.726262074579487,
+                "steepest_100m": 11.324428233517558
+              }
+            ],
+            "delta_vs_primary": {
+              "distance_delta_m": -1129.6516199432008,
+              "ascent_delta_m": -2.436643398608794
+            },
+            "surface_summary": {
+              "by_surface": [
+                {
+                  "surface": "asphalt",
+                  "distance_m": 4534.083103437406,
+                  "fraction": 0.20319442890170877
+                },
+                {
+                  "surface": "concrete",
+                  "distance_m": 986.5959853918539,
+                  "fraction": 0.0442141891171854
+                },
+                {
+                  "surface": "paving_stones",
+                  "distance_m": 767.5669065673569,
+                  "fraction": 0.03439842536312667
+                },
+                {
+                  "surface": "unknown",
+                  "distance_m": 16025.766883522803,
+                  "fraction": 0.7181929566179791
+                }
+              ],
+              "unknown_fraction": 0.7181929566179791,
+              "note": "OSM tags only; unknown is not paved"
+            },
+            "uncertain_segments": [
+              {
+                "start_m": 367.7551038902142,
+                "end_m": 413.4257105835372,
+                "reason": "tunnel",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 1341.8625946392995,
+                "end_m": 1354.3961810708572,
+                "reason": "tunnel",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 1361.520602330298,
+                "end_m": 1372.6020410160477,
+                "reason": "tunnel",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 1383.616016256007,
+                "end_m": 1395.0049768561623,
+                "reason": "tunnel",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 1454.583359116244,
+                "end_m": 1499.7927332158924,
+                "reason": "tunnel",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 1805.9686633461283,
+                "end_m": 1850.9351014895728,
+                "reason": "tunnel",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 3228.054195353049,
+                "end_m": 3287.3230440916936,
+                "reason": "tunnel",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 10049.125964797015,
+                "end_m": 10084.070032086136,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 10943.26158888766,
+                "end_m": 10968.832331160007,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 14326.262728082535,
+                "end_m": 14431.935426129818,
+                "reason": "tunnel",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 16897.26270337458,
+                "end_m": 16956.661812169732,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 19999.965769657854,
+                "end_m": 20015.39691318009,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              }
+            ],
+            "snap_distances_m": [
+              8.897428316395958,
+              6.5053736608699095
+            ],
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 1534,
+            "gpx_bytes": 108407,
+            "omitted_ele": 45,
+            "gpx_sha256": "7c1bb38f86b54e48196b0fec754d528eecee9e5e7b59d507b6fcc5551d5baf24"
+          },
+          {
+            "route_version_id": "v1-1e7657f185e187164168f76e",
+            "summary": {
+              "distance_m": 24658.61035081766,
+              "known_ascent_m": 446.04909857953203,
+              "known_descent_m": 394.3604334800578,
+              "uncertain_distance_m": 904.5042522592342,
+              "steepest_100m": 20.012579963320782,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "climbs": [
+              {
+                "start_m": 13925.0,
+                "end_m": 14837.430084432162,
+                "length_m": 912.4300844321624,
+                "cumulative_ascent": 33.840575790405275,
+                "net_elevation_gain": 33.840575790405275,
+                "average_grade": 3.708840421616026,
+                "steepest_100m": 15.54679728414248
+              },
+              {
+                "start_m": 16051.718966198554,
+                "end_m": 16900.0,
+                "length_m": 848.281033801446,
+                "cumulative_ascent": 49.25710826752678,
+                "net_elevation_gain": 42.28287478855678,
+                "average_grade": 4.984536150604751,
+                "steepest_100m": 20.012579963320782
+              },
+              {
+                "start_m": 19050.0,
+                "end_m": 19484.571898807495,
+                "length_m": 434.571898807495,
+                "cumulative_ascent": 30.13692267735799,
+                "net_elevation_gain": 30.13692267735799,
+                "average_grade": 6.934853072657587,
+                "steepest_100m": 15.734236561102854
+              }
+            ],
+            "delta_vs_primary": {
+              "distance_delta_m": 1214.945851955039,
+              "ascent_delta_m": 69.41860592159219
+            },
+            "surface_summary": {
+              "by_surface": [
+                {
+                  "surface": "asphalt",
+                  "distance_m": 4578.522704929829,
+                  "fraction": 0.1856764286304564
+                },
+                {
+                  "surface": "paving_stones",
+                  "distance_m": 340.12623406878504,
+                  "fraction": 0.01379340640976172
+                },
+                {
+                  "surface": "unknown",
+                  "distance_m": 19739.961411819047,
+                  "fraction": 0.8005301649597819
+                }
+              ],
+              "unknown_fraction": 0.8005301649597819,
+              "note": "OSM tags only; unknown is not paved"
+            },
+            "uncertain_segments": [
+              {
+                "start_m": 707.8813379589992,
+                "end_m": 767.1251968955188,
+                "reason": "tunnel",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 6847.854923815464,
+                "end_m": 7501.729696254722,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 12172.562964940833,
+                "end_m": 12218.824710919638,
+                "reason": "tunnel",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 13881.694857884564,
+                "end_m": 13921.29706033702,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 18976.37238123543,
+                "end_m": 19044.86560107115,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 22196.262708201786,
+                "end_m": 22233.291160818262,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              }
+            ],
+            "snap_distances_m": [
+              8.897428316395958,
+              6.5053736608699095
+            ],
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 1815,
+            "gpx_bytes": 127606,
+            "omitted_ele": 71,
+            "gpx_sha256": "c3e6560e7eb25047e851d22ad38e945811d56fbf70595b8d688a6518dd048fbf"
+          }
+        ]
+      },
+      {
+        "id": "M1A-03",
+        "category": "Bisan corridor bridges and climbs",
+        "origin": {
+          "q": "碧三路",
+          "osm_id": "way/1034098626"
+        },
+        "destination": {
+          "q": "盐三路",
+          "osm_id": "way/1255188632"
+        },
+        "searches": [
+          {
+            "query": "碧三路",
+            "selected": {
+              "id": "way/1034098626",
+              "name": "碧三路",
+              "kind": "road",
+              "lon": 114.275178,
+              "lat": 22.6624235,
+              "crs": "EPSG:4326",
+              "source": "local_osm"
+            },
+            "elapsed_ms": 31.644399976357818
+          },
+          {
+            "query": "盐三路",
+            "selected": {
+              "id": "way/1255188632",
+              "name": "盐三路",
+              "kind": "road",
+              "lon": 114.2785927,
+              "lat": 22.632244,
+              "crs": "EPSG:4326",
+              "source": "local_osm"
+            },
+            "elapsed_ms": 30.483599985018373
+          }
+        ],
+        "plan_ms": 306.9306998513639,
+        "routing_engine": {
+          "engine": "GraphHopper",
+          "version": "10.2",
+          "ready": true,
+          "elapsed_ms": 20.270299864932895,
+          "alternatives_requested": true,
+          "alternatives_supported": true
+        },
+        "candidates": [
+          {
+            "route_version_id": "v1-240a2d7ee44f4418be1de0f3",
+            "summary": {
+              "distance_m": 6339.102227150292,
+              "known_ascent_m": 269.4909975439955,
+              "known_descent_m": 43.24080337590466,
+              "uncertain_distance_m": 286.4322619893163,
+              "steepest_100m": 22.93787260145933,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "climbs": [
+              {
+                "start_m": 300.0,
+                "end_m": 1900.0,
+                "length_m": 1600.0,
+                "cumulative_ascent": 124.36694793701173,
+                "net_elevation_gain": 120.36130436488561,
+                "average_grade": 7.522581522805351,
+                "steepest_100m": 16.824480329241055
+              },
+              {
+                "start_m": 1950.0,
+                "end_m": 3050.0,
+                "length_m": 1100.0,
+                "cumulative_ascent": 96.89442380269367,
+                "net_elevation_gain": 95.78699893043154,
+                "average_grade": 8.707908993675595,
+                "steepest_100m": 22.93787260145933
+              }
+            ],
+            "delta_vs_primary": {
+              "distance_delta_m": 0.0,
+              "ascent_delta_m": 0.0
+            },
+            "surface_summary": {
+              "by_surface": [
+                {
+                  "surface": "unknown",
+                  "distance_m": 6339.102227150292,
+                  "fraction": 1.0
+                }
+              ],
+              "unknown_fraction": 1.0,
+              "note": "OSM tags only; unknown is not paved"
+            },
+            "uncertain_segments": [
+              {
+                "start_m": 13.6270331090532,
+                "end_m": 157.64168625851406,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 248.10549448844662,
+                "end_m": 271.27353275936815,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 1918.4581856015805,
+                "end_m": 1949.9750457696339,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 3763.9256169049845,
+                "end_m": 3797.753105008591,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 4565.242603455704,
+                "end_m": 4619.147825752978,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              }
+            ],
+            "snap_distances_m": [
+              0.05536965961098339,
+              0.03083944936265504
+            ],
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 517,
+            "gpx_bytes": 36917,
+            "omitted_ele": 33,
+            "gpx_sha256": "7f4bb18f4e7a09caef008756d989e06709e7b3a94ee0c6fdb5726186f706020c"
+          },
+          {
+            "route_version_id": "v1-7d32c2e93aae154a1a9763a0",
+            "summary": {
+              "distance_m": 5933.877570604983,
+              "known_ascent_m": 234.17283175910188,
+              "known_descent_m": 18.45957841419036,
+              "uncertain_distance_m": 750.0138710472988,
+              "steepest_100m": 14.138421291522832,
+              "elevation_status": "partial_estimate",
+              "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+            },
+            "climbs": [
+              {
+                "start_m": 50.0,
+                "end_m": 1450.0,
+                "length_m": 1400.0,
+                "cumulative_ascent": 82.52396323464134,
+                "net_elevation_gain": 82.52396323464134,
+                "average_grade": 5.894568802474382,
+                "steepest_100m": 9.53105070985481
+              },
+              {
+                "start_m": 1559.7186913245716,
+                "end_m": 2102.675794966901,
+                "length_m": 542.9571036423292,
+                "cumulative_ascent": 32.71632334391276,
+                "net_elevation_gain": 32.435965220133454,
+                "average_grade": 5.973946192533934,
+                "steepest_100m": 10.222560328352415
+              },
+              {
+                "start_m": 2750.0,
+                "end_m": 3375.0,
+                "length_m": 625.0,
+                "cumulative_ascent": 37.12362234933036,
+                "net_elevation_gain": 37.12362234933036,
+                "average_grade": 5.9397795758928575,
+                "steepest_100m": 9.909095395101872
+              }
+            ],
+            "delta_vs_primary": {
+              "distance_delta_m": -405.2246565453088,
+              "ascent_delta_m": -35.31816578489361
+            },
+            "surface_summary": {
+              "by_surface": [
+                {
+                  "surface": "unknown",
+                  "distance_m": 5933.877570604983,
+                  "fraction": 1.0
+                }
+              ],
+              "unknown_fraction": 1.0,
+              "note": "OSM tags only; unknown is not paved"
+            },
+            "uncertain_segments": [
+              {
+                "start_m": 11.528805054991064,
+                "end_m": 32.231250848045526,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 1507.9022583659935,
+                "end_m": 1551.8048371004013,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 2401.680287349352,
+                "end_m": 2579.147448133054,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 2672.328138172652,
+                "end_m": 2738.150205979356,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 3376.23119060342,
+                "end_m": 3420.1979147839065,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 3973.1838695444817,
+                "end_m": 4188.443786377527,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              },
+              {
+                "start_m": 4596.540710684455,
+                "end_m": 4779.433687600354,
+                "reason": "bridge",
+                "treatment": "omit elevation and break grade",
+                "source": "GraphHopper road_environment"
+              }
+            ],
+            "snap_distances_m": [
+              0.05536965961098339,
+              0.03083944936265504
+            ],
+            "xsd": "PASS",
+            "single_track": true,
+            "points": 499,
+            "gpx_bytes": 34875,
+            "omitted_ele": 64,
+            "gpx_sha256": "23a6fb14413f71193b406be67d3be8f41f2fa956c537aa1af59968cfb20e4d72"
+          }
+        ]
+      }
+    ]
+  },
+  "routing_data": {
+    "signature": {
+      "source_sha256": "388cf8cb35caf6bc6135dcaafa1d48953b5ef793b7ba16f4b5b3813df4c64956",
+      "bbox": [
+        113.7,
+        22.4,
+        114.68,
+        22.9
+      ],
+      "policy": "sz-bike-access-v2"
+    },
+    "graphhopper_version": "10.2",
+    "jar_url": "https://repo.maven.apache.org/maven2/com/graphhopper/graphhopper-web/10.2/graphhopper-web-10.2.jar",
+    "jar_sha256": "ead763749c395ea0cc45b3fd10092d6de84d62fb5cbaf7d416ba6cc142c5716c",
+    "source_url": "https://download.geofabrik.de/asia/china/guangdong-latest.osm.pbf",
+    "source_bytes": 176504387,
+    "data_timestamp": "2026-12-01T20:58:13Z",
+    "acquired_at": "2026-12-02T02:35:18.385340+00:00",
+    "extract": {
+      "bytes": 33082924,
+      "sha256": "ee9360a3511176c51fc4b7889494734de9b4aee29abded71998bf1ccabd35a36",
+      "nodes": 3936807,
+      "ways": 448685,
+      "relations": 9165
+    },
+    "bike_extract": {
+      "bytes": 33111640,
+      "sha256": "bdf1bc07bb2429adf52aded012c3e89b843e28d634766625b96164eb7b127e8d",
+      "excluded_ways": 82953
+    },
+    "extraction_seconds": 231.88486200012267,
+    "preparation_seconds": 30.21762609994039,
+    "attribution": "© OpenStreetMap contributors, ODbL 1.0; Geofabrik extract"
+  },
+  "startups": [
+    {
+      "mode": "cold",
+      "ready_seconds": 12.26813010009937,
+      "peak_sampled_rss_bytes": 1196736512,
+      "ready_rss_bytes": 1196814336,
+      "heap_limit": "2g",
+      "pid": 2468,
+      "graphhopper_version": "10.2",
+      "measured_at": "2026-12-02T02:36:46.431521+00:00",
+      "info": {
+        "bbox": [
+          113.336254,
+          22.023332,
+          114.686947,
+          23.165542
+        ],
+        "profiles": [
+          {
+            "name": "bike"
+          }
+        ],
+        "version": "10.2",
+        "elevation": false,
+        "encoded_values": {
+          "bike_access": [
+            "true",
+            "false"
+          ],
+          "bike_average_speed": [
+            ">number",
+            "<number"
+          ],
+          "bike_priority": [
+            ">number",
+            "<number"
+          ],
+          "bike_network": [
+            "MISSING",
+            "INTERNATIONAL",
+            "NATIONAL",
+            "REGIONAL",
+            "LOCAL",
+            "OTHER"
+          ],
+          "road_environment": [
+            "OTHER",
+            "ROAD",
+            "FERRY",
+            "TUNNEL",
+            "BRIDGE",
+            "FORD"
+          ],
+          "road_class": [
+            "OTHER",
+            "MOTORWAY",
+            "TRUNK",
+            "PRIMARY",
+            "SECONDARY",
+            "TERTIARY",
+            "RESIDENTIAL",
+            "UNCLASSIFIED",
+            "SERVICE",
+            "ROAD",
+            "TRACK",
+            "BRIDLEWAY",
+            "STEPS",
+            "CYCLEWAY",
+            "PATH",
+            "LIVING_STREET",
+            "FOOTWAY",
+            "PEDESTRIAN",
+            "PLATFORM",
+            "CORRIDOR",
+            "CONSTRUCTION"
+          ],
+          "surface": [
+            "MISSING",
+            "PAVED",
+            "ASPHALT",
+            "CONCRETE",
+            "PAVING_STONES",
+            "COBBLESTONE",
+            "UNPAVED",
+            "COMPACTED",
+            "FINE_GRAVEL",
+            "GRAVEL",
+            "GROUND",
+            "DIRT",
+            "GRASS",
+            "SAND",
+            "WOOD",
+            "OTHER"
+          ],
+          "smoothness": [
+            "MISSING",
+            "EXCELLENT",
+            "GOOD",
+            "INTERMEDIATE",
+            "BAD",
+            "VERY_BAD",
+            "HORRIBLE",
+            "VERY_HORRIBLE",
+            "IMPASSABLE",
+            "OTHER"
+          ],
+          "max_speed": [
+            ">number",
+            "<number"
+          ],
+          "roundabout": [
+            "true",
+            "false"
+          ],
+          "mtb_rating": [
+            ">number",
+            "<number"
+          ],
+          "hike_rating": [
+            ">number",
+            "<number"
+          ],
+          "road_access": [
+            "YES",
+            "DESTINATION",
+            "CUSTOMERS",
+            "DELIVERY",
+            "FORESTRY",
+            "AGRICULTURAL",
+            "PRIVATE",
+            "OTHER",
+            "NO"
+          ],
+          "road_class_link": [
+            "true",
+            "false"
+          ],
+          "ferry_speed": [
+            ">number",
+            "<number"
+          ],
+          "bike_subnetwork": [
+            "true",
+            "false"
+          ]
+        },
+        "import_date": "2026-12-02T02:36:40Z",
+        "data_date": "1970-01-01T00:00:00Z"
+      }
+    },
+    {
+      "mode": "warm",
+      "ready_seconds": 1.8439334998838603,
+      "peak_sampled_rss_bytes": 279773184,
+      "ready_rss_bytes": 279773184,
+      "heap_limit": "2g",
+      "pid": 50372,
+      "graphhopper_version": "10.2",
+      "measured_at": "2026-12-02T02:39:44.984634+00:00",
+      "info": {
+        "bbox": [
+          113.336254,
+          22.023332,
+          114.686947,
+          23.165542
+        ],
+        "profiles": [
+          {
+            "name": "bike"
+          }
+        ],
+        "version": "10.2",
+        "elevation": false,
+        "encoded_values": {
+          "bike_access": [
+            "true",
+            "false"
+          ],
+          "bike_average_speed": [
+            ">number",
+            "<number"
+          ],
+          "bike_priority": [
+            ">number",
+            "<number"
+          ],
+          "bike_network": [
+            "MISSING",
+            "INTERNATIONAL",
+            "NATIONAL",
+            "REGIONAL",
+            "LOCAL",
+            "OTHER"
+          ],
+          "road_environment": [
+            "OTHER",
+            "ROAD",
+            "FERRY",
+            "TUNNEL",
+            "BRIDGE",
+            "FORD"
+          ],
+          "road_class": [
+            "OTHER",
+            "MOTORWAY",
+            "TRUNK",
+            "PRIMARY",
+            "SECONDARY",
+            "TERTIARY",
+            "RESIDENTIAL",
+            "UNCLASSIFIED",
+            "SERVICE",
+            "ROAD",
+            "TRACK",
+            "BRIDLEWAY",
+            "STEPS",
+            "CYCLEWAY",
+            "PATH",
+            "LIVING_STREET",
+            "FOOTWAY",
+            "PEDESTRIAN",
+            "PLATFORM",
+            "CORRIDOR",
+            "CONSTRUCTION"
+          ],
+          "surface": [
+            "MISSING",
+            "PAVED",
+            "ASPHALT",
+            "CONCRETE",
+            "PAVING_STONES",
+            "COBBLESTONE",
+            "UNPAVED",
+            "COMPACTED",
+            "FINE_GRAVEL",
+            "GRAVEL",
+            "GROUND",
+            "DIRT",
+            "GRASS",
+            "SAND",
+            "WOOD",
+            "OTHER"
+          ],
+          "smoothness": [
+            "MISSING",
+            "EXCELLENT",
+            "GOOD",
+            "INTERMEDIATE",
+            "BAD",
+            "VERY_BAD",
+            "HORRIBLE",
+            "VERY_HORRIBLE",
+            "IMPASSABLE",
+            "OTHER"
+          ],
+          "max_speed": [
+            ">number",
+            "<number"
+          ],
+          "roundabout": [
+            "true",
+            "false"
+          ],
+          "mtb_rating": [
+            ">number",
+            "<number"
+          ],
+          "hike_rating": [
+            ">number",
+            "<number"
+          ],
+          "road_access": [
+            "YES",
+            "DESTINATION",
+            "CUSTOMERS",
+            "DELIVERY",
+            "FORESTRY",
+            "AGRICULTURAL",
+            "PRIVATE",
+            "OTHER",
+            "NO"
+          ],
+          "road_class_link": [
+            "true",
+            "false"
+          ],
+          "ferry_speed": [
+            ">number",
+            "<number"
+          ],
+          "bike_subnetwork": [
+            "true",
+            "false"
+          ]
+        },
+        "import_date": "2026-12-02T02:36:40Z",
+        "data_date": "1970-01-01T00:00:00Z"
+      }
+    }
+  ],
+  "sz01_before": {
+    "mode": "real source",
+    "route_version_id": "m0-258c3f0f054de6c973990508",
+    "source": {
+      "provider": "OpenStreetMap",
+      "url": "https://overpass-api.de/api/interpreter",
+      "query": "[out:json][timeout:25];way[highway][name=\"碧三路\"](22.60,114.23,22.75,114.35);out meta geom;",
+      "osm_base_timestamp": "2026-12-01T16:28:06Z",
+      "node_ids": [
+        9526532619,
+        9622710731,
+        9622710730,
+        9622710729,
+        9622710728,
+        9622710727,
+        9622710726,
+        9622710725,
+        9622710724,
+        9622710723,
+        9622710722,
+        9622710721,
+        9622710720,
+        9622710719,
+        9622710718,
+        9622710717,
+        9622689316,
+        9622689315,
+        9622689314,
+        9622689313,
+        9622689312,
+        9622689311,
+        1545868466,
+        1545868437,
+        9622689310,
+        9622689309,
+        9622689308,
+        9622689307,
+        9622689306,
+        9622689305,
+        9622689304,
+        9622689303,
+        9622689302,
+        9622689301,
+        9622689300,
+        9622689299,
+        9622689298,
+        9622689297,
+        9622689296,
+        9622689295,
+        9622689294,
+        9622689293,
+        9622689292,
+        9622689291,
+        9622689290,
+        9622689289,
+        9526532641,
+        1545868400,
+        9622689288,
+        6269683252,
+        9526532644,
+        1545868393,
+        9526532643,
+        9526532586,
+        6269683251,
+        9622689287,
+        9526532585,
+        1545868369,
+        9622689286,
+        9622689285,
+        9622689284,
+        9622689283,
+        9622689282,
+        9622689281,
+        9622689280,
+        9622689279,
+        9622689278,
+        9526532662,
+        6269683254,
+        9622689277,
+        6269683256,
+        9622689276,
+        9622689275,
+        9622689274,
+        9622689273,
+        9622689272,
+        9622689271,
+        9622689270,
+        9622689269,
+        9622689268,
+        9622689267,
+        9622689266,
+        9622689265,
+        9622689264,
+        9622689263,
+        9622689262,
+        11219359437,
+        9622689261,
+        9622689260,
+        9622689259,
+        9622689258,
+        9622689257,
+        9622689256,
+        1545868352,
+        6116882863,
+        9608249729,
+        1545868350,
+        9608249728,
+        9608249727,
+        6116882862,
+        1545868347,
+        9608249730,
+        1545868329,
+        9608249731,
+        1545868315,
+        1545868292,
+        1545868288,
+        9622710743,
+        9622710742,
+        1545868286,
+        9622710741,
+        1545868283,
+        9622710740,
+        6745612039,
+        1545868280,
+        9622710739,
+        1545868278,
+        1545868262,
+        1545868258,
+        1545868254,
+        1545868251,
+        1545868247,
+        9622710738,
+        1545868244,
+        1545868243,
+        1545868213,
+        1545856706,
+        1545856690,
+        1545856684,
+        6526161060,
+        1545856688,
+        1545856702,
+        6526161059,
+        9622710737,
+        6269683257,
+        9622710736,
+        6269683258,
+        9622710735,
+        1545856677,
+        1545856675,
+        1545856672,
+        1545856671,
+        1545856665,
+        1545856663,
+        1545856661,
+        1545856659,
+        1545856656,
+        1545856654,
+        1545856653,
+        6047218086,
+        1545856652,
+        6116882818,
+        1545856651,
+        13717941156,
+        8585241704,
+        1545856644,
+        1545856641,
+        1545856639,
+        1545856637,
+        1545856636,
+        10829794379,
+        1545856635,
+        1545856634,
+        1545856633,
+        1545856631,
+        1545856622,
+        1545856621,
+        1545856620,
+        1545856619,
+        1545856617,
+        1545856616,
+        1545856614,
+        1545856612,
+        1545856603,
+        1545856602,
+        1545856598,
+        1545856597,
+        1545856595,
+        1545856593,
+        1545856590,
+        1545856585,
+        1545856582,
+        6526161061,
+        1545856571,
+        1545856564,
+        1545856563,
+        6526161062,
+        1545856566,
+        1545856562,
+        1545856560,
+        1545856558,
+        1545856556,
+        1545856554,
+        1545856552,
+        1545856546,
+        1545856545,
+        1545856544,
+        1545856542,
+        1545856538,
+        1545856540,
+        1545856536,
+        1545856534,
+        1545856532,
+        1545856527,
+        5468791216
+      ],
+      "edge_way_ids": [
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1560316099,
+        1560316099,
+        1560316099,
+        1560316099,
+        1560316099,
+        1560316099,
+        1560316099,
+        1560316099,
+        1560316099,
+        1560316099,
+        1560316099,
+        1560316099,
+        1560316099,
+        1560316099,
+        1560316099,
+        1560316099,
+        1560316099,
+        1560316099,
+        1560316099,
+        1560316099,
+        1560316099,
+        1560316099,
+        1560316099,
+        669517606,
+        669517606,
+        669517606,
+        669517606,
+        669517606,
+        669517606,
+        669517606,
+        669517606,
+        669517606,
+        669517606,
+        1046376381,
+        1046376381,
+        1046376381,
+        1046376381,
+        1046376381,
+        1046376381,
+        1046376381,
+        1046376381,
+        1046376381,
+        1046376381,
+        1046376381,
+        669517608,
+        669517608,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        652484246,
+        652484246,
+        652484246,
+        652484246,
+        652484246,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517610,
+        380344594,
+        380344594,
+        380344594,
+        380344594,
+        380344594,
+        380344594,
+        380344594,
+        380344594,
+        380344594,
+        380344594,
+        380344594,
+        380344594,
+        1034098635,
+        1034098635,
+        1034098635,
+        1034098635,
+        1034098635,
+        1034098634,
+        1034098634,
+        1034098634,
+        1034098634,
+        1034098634,
+        1034098634,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698
+      ],
+      "access_notice": "https://szjj.sz.gov.cn/ZWGK/ZCFG/ZCFKS/content/post_12991724.html",
+      "attribution": "© OpenStreetMap contributors, ODbL 1.0 https://www.openstreetmap.org/copyright | produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.",
+      "ways": [
+        {
+          "id": 380344594,
+          "version": 7,
+          "timestamp": "2022-03-30T02:20:07Z",
+          "tags": {
+            "highway": "secondary",
+            "lanes": "2",
+            "name": "碧三路",
+            "name:en": "Bisan Road",
+            "name:zh": "碧三路",
+            "oneway": "no"
+          }
+        },
+        {
+          "id": 568441698,
+          "version": 12,
+          "timestamp": "2026-04-09T08:23:49Z",
+          "tags": {
+            "highway": "secondary",
+            "name": "碧三路",
+            "name:en": "Bisan Road",
+            "name:zh": "碧三路",
+            "sidewalk": "left"
+          }
+        },
+        {
+          "id": 652484246,
+          "version": 3,
+          "timestamp": "2022-03-30T02:20:07Z",
+          "tags": {
+            "bridge": "yes",
+            "highway": "secondary",
+            "lanes": "2",
+            "layer": "1",
+            "name": "碧三路",
+            "name:en": "Bisan Road",
+            "name:zh": "碧三路",
+            "oneway": "no"
+          }
+        },
+        {
+          "id": 669517606,
+          "version": 4,
+          "timestamp": "2026-09-19T02:42:31Z",
+          "tags": {
+            "bridge": "yes",
+            "highway": "secondary",
+            "lanes": "2",
+            "layer": "1",
+            "name": "碧三路",
+            "name:en": "Bisan Road",
+            "name:zh": "碧三路",
+            "oneway": "no",
+            "sidewalk": "no"
+          }
+        },
+        {
+          "id": 669517608,
+          "version": 4,
+          "timestamp": "2026-09-19T02:42:31Z",
+          "tags": {
+            "bridge": "yes",
+            "highway": "secondary",
+            "layer": "1",
+            "name": "碧三路",
+            "name:en": "Bisan Rd",
+            "name:zh": "碧三路",
+            "sidewalk": "no"
+          }
+        },
+        {
+          "id": 669517609,
+          "version": 5,
+          "timestamp": "2022-03-30T02:20:07Z",
+          "tags": {
+            "highway": "secondary",
+            "lanes": "2",
+            "name": "碧三路",
+            "name:en": "Bisan Road",
+            "name:zh": "碧三路",
+            "oneway": "no"
+          }
+        },
+        {
+          "id": 669517610,
+          "version": 3,
+          "timestamp": "2022-03-30T02:20:07Z",
+          "tags": {
+            "bridge": "yes",
+            "highway": "secondary",
+            "lanes": "2",
+            "layer": "1",
+            "name": "碧三路",
+            "name:en": "Bisan Road",
+            "name:zh": "碧三路",
+            "oneway": "no"
+          }
+        },
+        {
+          "id": 1034098629,
+          "version": 3,
+          "timestamp": "2026-09-19T02:42:31Z",
+          "tags": {
+            "highway": "secondary",
+            "lanes": "2",
+            "name": "碧三路",
+            "name:en": "Bisan Road",
+            "name:zh": "碧三路",
+            "oneway": "no",
+            "sidewalk": "left"
+          }
+        },
+        {
+          "id": 1034098634,
+          "version": 1,
+          "timestamp": "2022-02-22T08:53:44Z",
+          "tags": {
+            "bridge": "yes",
+            "highway": "secondary",
+            "layer": "1",
+            "name": "碧三路",
+            "name:en": "Bisan Road",
+            "name:zh": "碧三路"
+          }
+        },
+        {
+          "id": 1034098635,
+          "version": 1,
+          "timestamp": "2022-02-22T08:53:44Z",
+          "tags": {
+            "highway": "secondary",
+            "name": "碧三路",
+            "name:en": "Bisan Road",
+            "name:zh": "碧三路"
+          }
+        },
+        {
+          "id": 1046376380,
+          "version": 3,
+          "timestamp": "2026-09-19T02:42:31Z",
+          "tags": {
+            "highway": "secondary",
+            "lanes": "2",
+            "name": "碧三路",
+            "name:en": "Bisan Road",
+            "name:zh": "碧三路",
+            "oneway": "no",
+            "sidewalk": "no"
+          }
+        },
+        {
+          "id": 1046376381,
+          "version": 2,
+          "timestamp": "2026-09-19T02:42:31Z",
+          "tags": {
+            "highway": "secondary",
+            "lanes": "2",
+            "name": "碧三路",
+            "name:en": "Bisan Road",
+            "name:zh": "碧三路",
+            "oneway": "no",
+            "sidewalk": "no"
+          }
+        },
+        {
+          "id": 1560316099,
+          "version": 1,
+          "timestamp": "2026-09-19T02:42:31Z",
+          "tags": {
+            "highway": "secondary",
+            "lanes": "2",
+            "name": "碧三路",
+            "name:en": "Bisan Road",
+            "name:zh": "碧三路",
+            "oneway": "no",
+            "sidewalk": "no"
+          }
+        }
+      ],
+      "raw_sha256": "a906a9e33e23160975938deb2e9c4a39eca612864523b8236fecd362da63fd18",
+      "acquisition": {
+        "url": "https://overpass-api.de/api/interpreter",
+        "file": "data\\raw\\m0-bisan.json",
+        "downloaded_at": "2026-12-01T16:29:35.874008+00:00",
+        "last_modified": null,
+        "bytes": 29780,
+        "sha256": "a906a9e33e23160975938deb2e9c4a39eca612864523b8236fecd362da63fd18",
+        "query": "[out:json][timeout:25];way[highway][name=\"碧三路\"](22.60,114.23,22.75,114.35);out meta geom;"
+      },
+      "dem": [
+        {
+          "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N22_00_E113_00_DEM/Copernicus_DSM_COG_10_N22_00_E113_00_DEM.tif",
+          "file": "data\\raw\\Copernicus_DSM_COG_10_N22_00_E113_00_DEM.tif",
+          "downloaded_at": "2026-12-01T15:33:47.238363+00:00",
+          "last_modified": "Mon, 09 May 2022 14:09:26 GMT",
+          "bytes": 36641041,
+          "sha256": "074e13244e6da6745bcf76150fdc6e06f774140a7aac796785922fce962eacbb",
+          "vertical_datum": "EGM2008",
+          "release": "2021",
+          "sampling": "nearest pixel",
+          "attribution": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.",
+          "license_url": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf"
+        },
+        {
+          "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N22_00_E114_00_DEM/Copernicus_DSM_COG_10_N22_00_E114_00_DEM.tif",
+          "file": "data\\raw\\Copernicus_DSM_COG_10_N22_00_E114_00_DEM.tif",
+          "downloaded_at": "2026-12-01T15:33:52.232892+00:00",
+          "last_modified": "Mon, 09 May 2022 14:09:26 GMT",
+          "bytes": 25030462,
+          "sha256": "b950ab75642d6684fe08c82b6aa3bb087c1d35acd229ef0e6e6586e1b0868fa3",
+          "vertical_datum": "EGM2008",
+          "release": "2021",
+          "sampling": "nearest pixel",
+          "attribution": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.",
+          "license_url": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf"
+        }
+      ]
+    },
+    "summary": {
+      "distance_m": 4367.141209152059,
+      "known_ascent_m": 149.99973290843874,
+      "known_descent_m": 12.651708013361116,
+      "steepest_100m": 10.137196470145966,
+      "elevation_status": "partial_estimate",
+      "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+    },
+    "points": 379,
+    "gpx_bytes": 26650,
+    "xsd": "PASS",
+    "track_segments": 1,
+    "climbs": [
+      {
+        "start_m": 0.0,
+        "end_m": 550.9285210044957,
+        "length_m": 550.9285210044957,
+        "cumulative_ascent": 32.64521789550781,
+        "net_elevation_gain": 32.64521789550781,
+        "average_grade": 5.925490630978137,
+        "steepest_100m": 5.925490630978148
+      },
+      {
+        "start_m": 1200.0,
+        "end_m": 1800.0,
+        "length_m": 600.0,
+        "cumulative_ascent": 36.64282807849705,
+        "net_elevation_gain": 36.64282807849705,
+        "average_grade": 6.1071380130828405,
+        "steepest_100m": 6.107138013082874
+      }
+    ],
+    "uncertain_segments": [
+      {
+        "start_m": 849.9975642524169,
+        "end_m": 1027.4310172222174,
+        "reason": "bridge",
+        "treatment": "omit elevation and break grade",
+        "osm_way": 669517606
+      },
+      {
+        "start_m": 1120.596103480628,
+        "end_m": 1186.4165508893814,
+        "reason": "bridge",
+        "treatment": "omit elevation and break grade",
+        "osm_way": 669517608
+      },
+      {
+        "start_m": 1824.551909605621,
+        "end_m": 1868.5155244930802,
+        "reason": "bridge",
+        "treatment": "omit elevation and break grade",
+        "osm_way": 652484246
+      },
+      {
+        "start_m": 2421.52382505415,
+        "end_m": 2636.738639517247,
+        "reason": "bridge",
+        "treatment": "omit elevation and break grade",
+        "osm_way": 669517610
+      },
+      {
+        "start_m": 3044.838004850834,
+        "end_m": 3227.7958525776367,
+        "reason": "bridge",
+        "treatment": "omit elevation and break grade",
+        "osm_way": 1034098634
+      }
+    ],
+    "gpx": "D:\\Project\\Idea\\Bike-Navigation\\data\\processed\\m0\\m0-258c3f0f054de6c973990508.gpx",
+    "device_test": "pending",
+    "independent_checks": {
+      "osm_edges": "PASS",
+      "shenzhen_bounds": "PASS",
+      "missing_ele": 59,
+      "uncertain_m": 685.3901774559129,
+      "gpx_sha256": "7955110275240cf7c872b5224666d61a3a754de5577791af68fd613938b57b1b"
+    }
+  },
+  "sz01_after": {
+    "mode": "real source",
+    "route_version_id": "v1-0f5b8c8216a973b4533f74c8",
+    "source": {
+      "provider": "OpenStreetMap",
+      "url": "https://overpass-api.de/api/interpreter",
+      "query": "[out:json][timeout:25];way[highway][name=\"碧三路\"](22.60,114.23,22.75,114.35);out meta geom;",
+      "osm_base_timestamp": "2026-12-01T16:28:06Z",
+      "node_ids": [
+        9526532619,
+        9622710731,
+        9622710730,
+        9622710729,
+        9622710728,
+        9622710727,
+        9622710726,
+        9622710725,
+        9622710724,
+        9622710723,
+        9622710722,
+        9622710721,
+        9622710720,
+        9622710719,
+        9622710718,
+        9622710717,
+        9622689316,
+        9622689315,
+        9622689314,
+        9622689313,
+        9622689312,
+        9622689311,
+        1545868466,
+        1545868437,
+        9622689310,
+        9622689309,
+        9622689308,
+        9622689307,
+        9622689306,
+        9622689305,
+        9622689304,
+        9622689303,
+        9622689302,
+        9622689301,
+        9622689300,
+        9622689299,
+        9622689298,
+        9622689297,
+        9622689296,
+        9622689295,
+        9622689294,
+        9622689293,
+        9622689292,
+        9622689291,
+        9622689290,
+        9622689289,
+        9526532641,
+        1545868400,
+        9622689288,
+        6269683252,
+        9526532644,
+        1545868393,
+        9526532643,
+        9526532586,
+        6269683251,
+        9622689287,
+        9526532585,
+        1545868369,
+        9622689286,
+        9622689285,
+        9622689284,
+        9622689283,
+        9622689282,
+        9622689281,
+        9622689280,
+        9622689279,
+        9622689278,
+        9526532662,
+        6269683254,
+        9622689277,
+        6269683256,
+        9622689276,
+        9622689275,
+        9622689274,
+        9622689273,
+        9622689272,
+        9622689271,
+        9622689270,
+        9622689269,
+        9622689268,
+        9622689267,
+        9622689266,
+        9622689265,
+        9622689264,
+        9622689263,
+        9622689262,
+        11219359437,
+        9622689261,
+        9622689260,
+        9622689259,
+        9622689258,
+        9622689257,
+        9622689256,
+        1545868352,
+        6116882863,
+        9608249729,
+        1545868350,
+        9608249728,
+        9608249727,
+        6116882862,
+        1545868347,
+        9608249730,
+        1545868329,
+        9608249731,
+        1545868315,
+        1545868292,
+        1545868288,
+        9622710743,
+        9622710742,
+        1545868286,
+        9622710741,
+        1545868283,
+        9622710740,
+        6745612039,
+        1545868280,
+        9622710739,
+        1545868278,
+        1545868262,
+        1545868258,
+        1545868254,
+        1545868251,
+        1545868247,
+        9622710738,
+        1545868244,
+        1545868243,
+        1545868213,
+        1545856706,
+        1545856690,
+        1545856684,
+        6526161060,
+        1545856688,
+        1545856702,
+        6526161059,
+        9622710737,
+        6269683257,
+        9622710736,
+        6269683258,
+        9622710735,
+        1545856677,
+        1545856675,
+        1545856672,
+        1545856671,
+        1545856665,
+        1545856663,
+        1545856661,
+        1545856659,
+        1545856656,
+        1545856654,
+        1545856653,
+        6047218086,
+        1545856652,
+        6116882818,
+        1545856651,
+        13717941156,
+        8585241704,
+        1545856644,
+        1545856641,
+        1545856639,
+        1545856637,
+        1545856636,
+        10829794379,
+        1545856635,
+        1545856634,
+        1545856633,
+        1545856631,
+        1545856622,
+        1545856621,
+        1545856620,
+        1545856619,
+        1545856617,
+        1545856616,
+        1545856614,
+        1545856612,
+        1545856603,
+        1545856602,
+        1545856598,
+        1545856597,
+        1545856595,
+        1545856593,
+        1545856590,
+        1545856585,
+        1545856582,
+        6526161061,
+        1545856571,
+        1545856564,
+        1545856563,
+        6526161062,
+        1545856566,
+        1545856562,
+        1545856560,
+        1545856558,
+        1545856556,
+        1545856554,
+        1545856552,
+        1545856546,
+        1545856545,
+        1545856544,
+        1545856542,
+        1545856538,
+        1545856540,
+        1545856536,
+        1545856534,
+        1545856532,
+        1545856527,
+        5468791216
+      ],
+      "edge_way_ids": [
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1034098629,
+        1560316099,
+        1560316099,
+        1560316099,
+        1560316099,
+        1560316099,
+        1560316099,
+        1560316099,
+        1560316099,
+        1560316099,
+        1560316099,
+        1560316099,
+        1560316099,
+        1560316099,
+        1560316099,
+        1560316099,
+        1560316099,
+        1560316099,
+        1560316099,
+        1560316099,
+        1560316099,
+        1560316099,
+        1560316099,
+        1560316099,
+        669517606,
+        669517606,
+        669517606,
+        669517606,
+        669517606,
+        669517606,
+        669517606,
+        669517606,
+        669517606,
+        669517606,
+        1046376381,
+        1046376381,
+        1046376381,
+        1046376381,
+        1046376381,
+        1046376381,
+        1046376381,
+        1046376381,
+        1046376381,
+        1046376381,
+        1046376381,
+        669517608,
+        669517608,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        1046376380,
+        652484246,
+        652484246,
+        652484246,
+        652484246,
+        652484246,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517609,
+        669517610,
+        380344594,
+        380344594,
+        380344594,
+        380344594,
+        380344594,
+        380344594,
+        380344594,
+        380344594,
+        380344594,
+        380344594,
+        380344594,
+        380344594,
+        1034098635,
+        1034098635,
+        1034098635,
+        1034098635,
+        1034098635,
+        1034098634,
+        1034098634,
+        1034098634,
+        1034098634,
+        1034098634,
+        1034098634,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698,
+        568441698
+      ],
+      "access_notice": "https://szjj.sz.gov.cn/ZWGK/ZCFG/ZCFKS/content/post_12991724.html",
+      "attribution": "© OpenStreetMap contributors, ODbL 1.0 https://www.openstreetmap.org/copyright | produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.",
+      "ways": [
+        {
+          "id": 380344594,
+          "version": 7,
+          "timestamp": "2022-03-30T02:20:07Z",
+          "tags": {
+            "highway": "secondary",
+            "lanes": "2",
+            "name": "碧三路",
+            "name:en": "Bisan Road",
+            "name:zh": "碧三路",
+            "oneway": "no"
+          }
+        },
+        {
+          "id": 568441698,
+          "version": 12,
+          "timestamp": "2026-04-09T08:23:49Z",
+          "tags": {
+            "highway": "secondary",
+            "name": "碧三路",
+            "name:en": "Bisan Road",
+            "name:zh": "碧三路",
+            "sidewalk": "left"
+          }
+        },
+        {
+          "id": 652484246,
+          "version": 3,
+          "timestamp": "2022-03-30T02:20:07Z",
+          "tags": {
+            "bridge": "yes",
+            "highway": "secondary",
+            "lanes": "2",
+            "layer": "1",
+            "name": "碧三路",
+            "name:en": "Bisan Road",
+            "name:zh": "碧三路",
+            "oneway": "no"
+          }
+        },
+        {
+          "id": 669517606,
+          "version": 4,
+          "timestamp": "2026-09-19T02:42:31Z",
+          "tags": {
+            "bridge": "yes",
+            "highway": "secondary",
+            "lanes": "2",
+            "layer": "1",
+            "name": "碧三路",
+            "name:en": "Bisan Road",
+            "name:zh": "碧三路",
+            "oneway": "no",
+            "sidewalk": "no"
+          }
+        },
+        {
+          "id": 669517608,
+          "version": 4,
+          "timestamp": "2026-09-19T02:42:31Z",
+          "tags": {
+            "bridge": "yes",
+            "highway": "secondary",
+            "layer": "1",
+            "name": "碧三路",
+            "name:en": "Bisan Rd",
+            "name:zh": "碧三路",
+            "sidewalk": "no"
+          }
+        },
+        {
+          "id": 669517609,
+          "version": 5,
+          "timestamp": "2022-03-30T02:20:07Z",
+          "tags": {
+            "highway": "secondary",
+            "lanes": "2",
+            "name": "碧三路",
+            "name:en": "Bisan Road",
+            "name:zh": "碧三路",
+            "oneway": "no"
+          }
+        },
+        {
+          "id": 669517610,
+          "version": 3,
+          "timestamp": "2022-03-30T02:20:07Z",
+          "tags": {
+            "bridge": "yes",
+            "highway": "secondary",
+            "lanes": "2",
+            "layer": "1",
+            "name": "碧三路",
+            "name:en": "Bisan Road",
+            "name:zh": "碧三路",
+            "oneway": "no"
+          }
+        },
+        {
+          "id": 1034098629,
+          "version": 3,
+          "timestamp": "2026-09-19T02:42:31Z",
+          "tags": {
+            "highway": "secondary",
+            "lanes": "2",
+            "name": "碧三路",
+            "name:en": "Bisan Road",
+            "name:zh": "碧三路",
+            "oneway": "no",
+            "sidewalk": "left"
+          }
+        },
+        {
+          "id": 1034098634,
+          "version": 1,
+          "timestamp": "2022-02-22T08:53:44Z",
+          "tags": {
+            "bridge": "yes",
+            "highway": "secondary",
+            "layer": "1",
+            "name": "碧三路",
+            "name:en": "Bisan Road",
+            "name:zh": "碧三路"
+          }
+        },
+        {
+          "id": 1034098635,
+          "version": 1,
+          "timestamp": "2022-02-22T08:53:44Z",
+          "tags": {
+            "highway": "secondary",
+            "name": "碧三路",
+            "name:en": "Bisan Road",
+            "name:zh": "碧三路"
+          }
+        },
+        {
+          "id": 1046376380,
+          "version": 3,
+          "timestamp": "2026-09-19T02:42:31Z",
+          "tags": {
+            "highway": "secondary",
+            "lanes": "2",
+            "name": "碧三路",
+            "name:en": "Bisan Road",
+            "name:zh": "碧三路",
+            "oneway": "no",
+            "sidewalk": "no"
+          }
+        },
+        {
+          "id": 1046376381,
+          "version": 2,
+          "timestamp": "2026-09-19T02:42:31Z",
+          "tags": {
+            "highway": "secondary",
+            "lanes": "2",
+            "name": "碧三路",
+            "name:en": "Bisan Road",
+            "name:zh": "碧三路",
+            "oneway": "no",
+            "sidewalk": "no"
+          }
+        },
+        {
+          "id": 1560316099,
+          "version": 1,
+          "timestamp": "2026-09-19T02:42:31Z",
+          "tags": {
+            "highway": "secondary",
+            "lanes": "2",
+            "name": "碧三路",
+            "name:en": "Bisan Road",
+            "name:zh": "碧三路",
+            "oneway": "no",
+            "sidewalk": "no"
+          }
+        }
+      ],
+      "raw_sha256": "a906a9e33e23160975938deb2e9c4a39eca612864523b8236fecd362da63fd18",
+      "acquisition": {
+        "url": "https://overpass-api.de/api/interpreter",
+        "file": "data\\raw\\m0-bisan.json",
+        "downloaded_at": "2026-12-01T16:29:35.874008+00:00",
+        "last_modified": null,
+        "bytes": 29780,
+        "sha256": "a906a9e33e23160975938deb2e9c4a39eca612864523b8236fecd362da63fd18",
+        "query": "[out:json][timeout:25];way[highway][name=\"碧三路\"](22.60,114.23,22.75,114.35);out meta geom;"
+      },
+      "dem": [
+        {
+          "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N22_00_E113_00_DEM/Copernicus_DSM_COG_10_N22_00_E113_00_DEM.tif",
+          "file": "data\\raw\\Copernicus_DSM_COG_10_N22_00_E113_00_DEM.tif",
+          "downloaded_at": "2026-12-01T15:33:47.238363+00:00",
+          "last_modified": "Mon, 09 May 2022 14:09:26 GMT",
+          "bytes": 36641041,
+          "sha256": "074e13244e6da6745bcf76150fdc6e06f774140a7aac796785922fce962eacbb",
+          "vertical_datum": "EGM2008",
+          "release": "2021",
+          "sampling": "nearest pixel",
+          "attribution": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.",
+          "license_url": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf"
+        },
+        {
+          "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N22_00_E114_00_DEM/Copernicus_DSM_COG_10_N22_00_E114_00_DEM.tif",
+          "file": "data\\raw\\Copernicus_DSM_COG_10_N22_00_E114_00_DEM.tif",
+          "downloaded_at": "2026-12-01T15:33:52.232892+00:00",
+          "last_modified": "Mon, 09 May 2022 14:09:26 GMT",
+          "bytes": 25030462,
+          "sha256": "b950ab75642d6684fe08c82b6aa3bb087c1d35acd229ef0e6e6586e1b0868fa3",
+          "vertical_datum": "EGM2008",
+          "release": "2021",
+          "sampling": "nearest pixel",
+          "attribution": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.",
+          "license_url": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf"
+        }
+      ]
+    },
+    "summary": {
+      "distance_m": 4367.141209152059,
+      "known_ascent_m": 152.498387046913,
+      "known_descent_m": 15.24533467148288,
+      "uncertain_distance_m": 685.3901774559129,
+      "steepest_100m": 15.571403374696047,
+      "elevation_status": "partial_estimate",
+      "note": "GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded"
+    },
+    "points": 379,
+    "gpx_bytes": 26650,
+    "xsd": "PASS",
+    "track_segments": 1,
+    "climbs": [
+      {
+        "start_m": 0.0,
+        "end_m": 550.9285210044957,
+        "length_m": 550.9285210044957,
+        "cumulative_ascent": 32.81558045886811,
+        "net_elevation_gain": 32.64521789550781,
+        "average_grade": 5.925490630978137,
+        "steepest_100m": 10.325118166706856
+      },
+      {
+        "start_m": 1200.0,
+        "end_m": 1800.0,
+        "length_m": 600.0,
+        "cumulative_ascent": 36.64282807849705,
+        "net_elevation_gain": 36.64282807849705,
+        "average_grade": 6.1071380130828405,
+        "steepest_100m": 9.922594673709625
+      }
+    ],
+    "uncertain_segments": [
+      {
+        "start_m": 849.9975642524169,
+        "end_m": 1027.4310172222174,
+        "reason": "bridge",
+        "treatment": "omit elevation and break grade",
+        "osm_way": 669517606
+      },
+      {
+        "start_m": 1120.596103480628,
+        "end_m": 1186.4165508893814,
+        "reason": "bridge",
+        "treatment": "omit elevation and break grade",
+        "osm_way": 669517608
+      },
+      {
+        "start_m": 1824.551909605621,
+        "end_m": 1868.5155244930802,
+        "reason": "bridge",
+        "treatment": "omit elevation and break grade",
+        "osm_way": 652484246
+      },
+      {
+        "start_m": 2421.52382505415,
+        "end_m": 2636.738639517247,
+        "reason": "bridge",
+        "treatment": "omit elevation and break grade",
+        "osm_way": 669517610
+      },
+      {
+        "start_m": 3044.838004850834,
+        "end_m": 3227.7958525776367,
+        "reason": "bridge",
+        "treatment": "omit elevation and break grade",
+        "osm_way": 1034098634
+      }
+    ],
+    "gpx": "D:\\Project\\Idea\\Bike-Navigation\\data\\processed\\m0\\v1-0f5b8c8216a973b4533f74c8.gpx",
+    "device_test": "pending"
+  },
+  "tests": {
+    "passed": 53,
+    "warnings": 1
+  },
+  "physical_device_test": "待实机测试"
+}

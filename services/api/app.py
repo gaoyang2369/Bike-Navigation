@@ -1,9 +1,15 @@
 import html
 import json
+import os
 from pathlib import Path
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, Response
+from pydantic import BaseModel, Field
 from services.api import store
+from services.api import geocode
+from services.api.planning import Planner, dem_status
+from services.routing.client import RoutingError
 from services.api.gpx import export_gpx
 from services.elevation.core import VERSION, runs
 
@@ -55,8 +61,26 @@ def page(r):
     <button hidden data-share-route="{r['route_version_id']}">系统文件分享</button><p role="status"></p></article>'''
 
 
-def create_app(directory=store.DEFAULT):
-    app = FastAPI(title='Bike-Navigation M0')
+class Location(BaseModel):
+    lon: float = Field(ge=113.70,le=114.68,allow_inf_nan=False)
+    lat: float = Field(ge=22.40,le=22.90,allow_inf_nan=False)
+    name: str | None = Field(default=None,max_length=200)
+
+
+class PlanRequest(BaseModel):
+    origin: Location
+    destination: Location
+    waypoints: list[Location] = Field(default_factory=list,max_length=8)
+    alternatives: bool = True
+
+
+def create_app(directory=store.DEFAULT,planner=None,poi_path=geocode.DEFAULT):
+    app = FastAPI(title='Bike-Navigation M1-A')
+    planner = planner or Planner()
+    app.add_middleware(CORSMiddleware,
+        allow_origins=os.getenv('BIKE_CORS_ORIGINS','http://localhost:5173,http://127.0.0.1:5173').split(','),
+        allow_methods=['GET','POST'],allow_headers=['Content-Type'],
+        expose_headers=['X-Route-Version','Content-Disposition'])
     def get(identity):
         try:
             return store.read(identity,directory)
@@ -64,9 +88,20 @@ def create_app(directory=store.DEFAULT):
             raise HTTPException(404,'Route version not found')
     @app.get('/health')
     def health():
-        versions = [get(p.stem) for p in sorted(Path(directory).glob('m0-*.json'))]
+        versions = [get(p.stem) for pattern in ('m0-*.json','v1-*.json') for p in sorted(Path(directory).glob(pattern))]
         return dict(status='ok',analysis_params_version=VERSION,
+                    routing=planner.routing.status(),poi_index=geocode.status(poi_path),dem=dem_status(),
                     routes=[dict(route_version_id=r['route_version_id'], data_updated_at=r['data_updated_at']) for r in versions])
+    @app.get('/api/v1/geocode')
+    def search(q: str = Query(min_length=1,max_length=100),limit: int = Query(default=8,ge=1,le=20)):
+        return dict(results=geocode.search(q,limit,poi_path),crs='EPSG:4326',
+                    attribution='© OpenStreetMap contributors, ODbL 1.0')
+    @app.post('/api/v1/plan')
+    def plan(request: PlanRequest):
+        try:
+            return planner.plan(request.model_dump(),directory)
+        except RoutingError as exc:
+            raise HTTPException(exc.status,str(exc)) from exc
     @app.get('/api/v1/routes/{identity}')
     def route(identity: str):
         return get(identity)
@@ -83,7 +118,7 @@ def create_app(directory=store.DEFAULT):
             identity = json.loads(report.read_text(encoding='utf-8'))['route_version_id']
             items = [page(get(identity))]
         else:
-            items = [page(get(p.stem)) for p in sorted(Path(directory).glob('m0-*.json'))]
+            items = [page(get(p.stem)) for pattern in ('m0-*.json','v1-*.json') for p in sorted(Path(directory).glob(pattern))]
         return '''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
         <title>M0 GPX 自检</title><style>body{font:16px system-ui;max-width:850px;margin:auto;padding:16px;overflow-wrap:anywhere}td,th{padding:8px;border:1px solid #ddd}a{display:inline-block;padding:16px;background:#def}svg{width:100%}</style>
         <h1>M0 局域网文件验证</h1><p>仅本机/局域网研究；下载不表示已导入或已发送到码表。实机验证待完成。</p>'''+(''.join(items) or '<p>尚无真实路线。先运行数据获取与流水线。</p>')+SHARE_SCRIPT+'</html>'

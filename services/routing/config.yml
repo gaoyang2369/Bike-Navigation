@@ -1,0 +1,33 @@
+graphhopper:
+  datareader.file: data/processed/shenzhen-bike.osm.pbf
+  graph.location: data/processed/shenzhen-bike-gh
+  graph.encoded_values: bike_access,bike_average_speed,bike_priority,bike_network,road_environment,road_class,surface,smoothness,max_speed,roundabout,mtb_rating,hike_rating,road_access
+  profiles:
+    - name: bike
+      custom_model_files: [shenzhen_bike.json]
+  custom_models.directory: services/routing/custom_models
+  profiles_ch: []
+  profiles_lm:
+    - profile: bike
+  prepare.lm.min_network_size: 200
+  prepare.min_network_size: 200
+  import.osm.ignored_highways: motorway,motorway_link,trunk,trunk_link,steps
+  routing.max_visited_nodes: 1000000
+  routing.timeout_ms: 30000
+  graph.dataaccess.default_type: RAM_STORE
+  datareader.preferred_language: zh
+server:
+  application_connectors:
+    - type: http
+      port: 8989
+      bind_host: 127.0.0.1
+  admin_connectors:
+    - type: http
+      port: 8990
+      bind_host: 127.0.0.1
+  request_log:
+    appenders: []
+logging:
+  level: INFO
+  appenders:
+    - type: console

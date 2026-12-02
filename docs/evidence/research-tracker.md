@@ -1,6 +1,6 @@
 # 可查证事项与研究实证追踪表（Research Tracker）
 
-> 更新日期：2026-12-01
+> 更新日期：2026-12-02
 
 ## 1. 可查证事项核查清单（Verifiable Items）
 
@@ -8,7 +8,7 @@
 
 | 事项 | 已有依据与参考链接 | 待核查具体内容 | 状态 | 结论 / 证据链接 |
 | --- | --- | --- | :---: | --- |
-| 开源算路与坡度偏好 | GraphHopper 支持路由、高程与自定义坡度代价 ([Elevation](https://github.com/graphhopper/graphhopper/blob/master/docs/core/elevation.md), [Custom Models](https://github.com/graphhopper/graphhopper/blob/master/docs/core/custom-models.md)) | 锁定版本号、深圳路网裁剪范围、备选路线能力、本地内存/耗时 | 待查证 | — |
+| 开源算路与坡度偏好 | GraphHopper [10.2 官方配置](https://github.com/graphhopper/graphhopper/blob/10.2/config-example.yml) | 深圳 bbox、LM、备选、原生运行 | M1-A 已实测 | 33.08 MB 裁剪；Java 25 / GraphHopper 10.2；冷启动 12.27 s、就绪 RSS 1.197 GB；热启动约 1.82 s / 278 MB；[详细证据](m1a-verification.md)；当前模型未按海拔优化权重 |
 | 高程数据 | Copernicus GLO-30 (~30 m DSM) ([COP-DEM](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM)) | 深圳切片列表、缺失数据掩码（FDM/WBM）、署名与商用条款确认 | 待查证 | — |
 | GPX 结构 | GPX 1.1 规范支持轨迹点与可选高程 ([GPX 1.1](https://www.topografix.com/GPX/1/1/)) | XSD 校验脚本、MIME 类型、下载文件名编码、目标 App 公开限制 | 待查证 | — |
 | iGPSPORT 导入依据 | 品牌其他设备手册描述 App 导入 GPX/TCX 发送流程 ([BSC300T 手册 P9–10](https://igp-zh.oss-cn-hangzhou.aliyuncs.com/7dbe2adb-788b-45ab-ad2c-e32101a26331)) | 查核 BSC300 当前版本说明、Android App 实际入口与导航可见字段 | 待查证 | 注意：不得将 BSC300T 直接等同于 BSC300 |
@@ -20,9 +20,9 @@
 | 编号 | 研究主题 | 关联里程碑 | 状态 | 最差样本 / 关键发现 | 证据记录 |
 | :---: | --- | :---: | :---: | --- | --- |
 | R1 | 路线来源、WGS84 坐标链、高程加工与 GPX 导出权限 | M0 | 本地来源链已核验 | 真实碧三路 13 ways + GLO-30 已贯通；5 个桥段保留未知，不宣称高程精度通过 | [M0 实跑证据](m0-runbook.md) |
-| R2 | 深圳 ~10 组起终点算路质量与通行规则复核 | M1 | 未开始 | — | — |
-| R3 | 路线累计爬升与重复实骑参考记录误差对照 | M1 / M3 | 未开始 | — | — |
-| R4 | 100 m 均坡精度与桥隧穿模处理验证 | M1 / M3 | 未开始 | — | — |
+| R2 | 深圳 ~10 组起终点算路质量与通行规则复核 | M1 | M1-A 3 组自动规划通过 | OSM 模型约束通过；临时限制与约 10 组实地路网质量仍待核验 | [M1-A](m1a-verification.md) |
+| R3 | 路线累计爬升与重复实骑参考记录误差对照 | M1 / M3 | 算法回归完成；实骑未开始 | SZ-01 已知估计爬升 150.000 → 152.498 m；不能据此宣称误差改善 | [M1-A](m1a-verification.md) |
+| R4 | 100 m 均坡精度与桥隧穿模处理验证 | M1 / M3 | 桥隧自动处理通过；精度待测 | 城区对照最陡 100 m 达 19.42%，DSM 地物影响待实测排查；未知段不中断轨迹、不补零 | [M1-A](m1a-verification.md) |
 | R5 | 10 / 50 / 100 km GPX 在 BSC300 上的导入与导航 | M0 / M3 | 未开始 | — | [bsc300-compatibility-log.md](bsc300-compatibility-log.md) |
 | R6 | 原始 GPX vs iGPSPORT App vs BSC300 字段变化比对 | M0 / M3 | 未开始 | — | [bsc300-compatibility-log.md](bsc300-compatibility-log.md) |
 | R7 | 小米 13 Ultra 浏览器下载、Web Share 与系统打开测试 | M0 / M1 | 未开始 | — | [bsc300-compatibility-log.md](bsc300-compatibility-log.md) |
@@ -36,3 +36,7 @@
 ## 2026-12-02 M0-B
 
 真实碧三路已获取，32 项测试、真实流水线与 HTTP 自检通过。完整来源、way 版本/时间戳、指标和最差局限见 [M0-B 验证](m0b-verification.md)。实机仍待测。
+
+## 2026-12-02 M1-A
+
+A1–A4 完成工程验证：53 项测试、3 组本地地点搜索 → 自动规划 → 8 个官方 XSD GPX。`m1-v0.2` 重跑唯一已固化 SZ-01 及全部新增 3 组自动规划样本；其余原定样本与 Holdout 没有可运行参考，未宣称全套约 10 组通过。最差未知路面比例为 100%（碧三路走廊两候选），最差未知高程长度为 2.370 km（M1A-02 主路线）。获取失败、LM 默认阈值、Windows Java 代理与路径分隔符修复均记录于 [完整证据](m1a-verification.md)。BSC300 实机和高程精度验证属于后续 M3。

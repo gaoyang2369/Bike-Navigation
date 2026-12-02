@@ -1,7 +1,7 @@
 # 系统架构蓝图（System Blueprint）
 
 > 更新日期：2026-12-01  
-> 状态：初始架构基线（M0 待验证）
+> 状态：M0 底座已验证；M1-A 扩展自动规划与本地搜索（2026-12-02）
 
 ## 1. 服务边界与分层架构
 
@@ -55,3 +55,16 @@ flowchart LR
 - 每次新增/移动途经点、重新规划或切换备选路线，都必须生成新的 `route_version_id`。
 - 页面地图轨迹、距离/爬升摘要、海拔曲线、主要爬坡列表以及下载的 GPX 文件，**必须严格由同一个 `route_version_id` 生成**。
 - 下载按钮在任何竞态或重算状态下都不得导出上一次算路的旧结果。
+
+## 5. M1-A 后端接口与运行边界
+
+- `GET /api/v1/geocode?q=...&limit=8` 返回 `{results:[{id,name,kind,lon,lat,crs,source}],crs,attribution}`。本地 SQLite 为默认，支持中文子串和空格分词；同名同类型结果去重。道路/公园位置为实际 OSM 节点或途经节点代表点，不承诺是入口。`BIKE_PHOTON=1` 可选启用 2 秒超时的公网补充，失败只返回本地结果。
+- `POST /api/v1/plan` 接收 `origin`、`destination`（`{lon,lat,name?}`）、`waypoints`（最多 8 个）和 `alternatives`。输入与输出均限制在深圳及连通边缘 bbox `[113.70,22.40,114.68,22.90]`，并非行政边界判定；坐标只接受 WGS84。
+- 规划返回 `candidates`，包含完整内部对象、`summary.uncertain_distance_m`（不确定区间并集长度）、`delta_vs_primary`、`surface_summary`、`gpx_url`；顶层包含 `routing_engine` 和署名。`gpx_url` 从版本号派生，不纳入内容哈希。`GET /api/v1/routes/{id}` 返回已存储的规范对象，前端可按相同规则构造 URL。
+- 每次规划记录新的 `planning_request_id`，内容摘要产生不可变 `v1-<sha256前24位>`；保留历史 `m0-*` 读取、验证和导出。共用现有 `data/processed/m0/` 存储目录以保持兼容。单个候选包含相对当次主路线的差值，不在下载时重新算路。
+- 同一请求所有候选使用 `m1-v0.2` 和通过摘要检查的同一组 GLO-30 数据。差值比较的是排除各自未知区间后的已知估计爬升；未知覆盖率不同，不能解读为全程精确爬升优劣。
+- GraphHopper 只监听 `127.0.0.1:8989`。普通自行车 LM 模型，无 CH；有途经点时保留全部途经点并返回一条路线（GraphHopper 的备选算法仅支持两个端点）。返回 `requested_points`、`snapped_waypoints`、`snap_distances_m`；任一点吸附超过 500 m 则拒绝，不伪造连接线。
+- 原始深圳提取文件保留完整途经路段与引用节点。单独的 `shenzhen-bike.osm.pbf` 将已知禁骑/推行/私人/未核实条件与营业时间路段标为自行车不可通行；不推断未知路面为铺装。配置禁止 motorway、trunk、steps、ferry，禁止逆向骑行。临时管制与 OSM 缺失仍需实地核验。
+- 备选去重以原几何边（经纬度保留 5 位）的共享长度判断：共享超过较短路线的 90%，或候选独有长度不足 `max(300 m,5%)` 即丢弃。该阈值版本为 `sz-bike-access-v2`，不是“全城最优”保证。
+- `GET /health` 的 `routing.ready`、`poi_index.ready/count`、`dem.ready` 分别报告依赖状态；顶层 `status=ok` 仅指 API 存活。依赖失败规划返回 503，非法输入/无路/吸附过远为 422，引擎协议异常为 502；不存在的版本为 404。
+- M1-B 生产静态前端采用同源；开发默认允许 `localhost:5173` 与 `127.0.0.1:5173` 的 GET/POST。局域网开发可通过 `BIKE_CORS_ORIGINS` 指定明确来源，不开放带凭据的通配 CORS。本次未开发 `apps/web/`。

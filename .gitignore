@@ -51,6 +51,8 @@ coverage/
 # Java / GraphHopper
 target/
 *.jar
+*.sqlite
+*.sqlite-*
 !**/gradle-wrapper.jar
 
 # Logs & temporary files

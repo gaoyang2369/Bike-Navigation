@@ -6,7 +6,7 @@ Operating rules for agents and contributors on **Bike-Navigation**.
 - **Target**: Shenzhen cycling route planner, elevation/slope analyzer, and GPX 1.1 delivery for **Xiaomi 13 Ultra (mobile web) -> iGPSPORT App -> BSC300**.
 - **Core pillars**: (1) bike-legal, connected routing with key climbs; (2) credible, honest elevation/slope analysis; (3) physical BSC300 GPX delivery.
 - **V1 Non-Goals**: in-ride phone voice nav, live barometer grade, off-route rerouting, multi-brand bike computers, WeChat browser, freehand route dragging, iGPSPORT OAuth cloud sync, paid APIs/cloud/hardware before budget approval.
-- **Order of execution**: strictly `M0 -> M1 -> M2 -> M3` (see `docs/plans/milestones.md`). Do not overbuild UI before M0 proves real GPX delivery on BSC300.
+- **Order of execution**: product-first `Phase 0 (Core Engine, done) -> M1 (Real Route Planning + Elevation/Slope Web App + GPX Exit) -> M2 (Comparison & Waypoints) -> M3 (BSC300 Delivery & Field Pilot)` (see `docs/plans/milestones.md`). GPX export is the **final delivery step** of a usable route-planning experience, not a standalone static file dumper.
 
 ## 2. Hard Engineering & Compliance Rules
 - **WGS84 Only (`EPSG:4326`)**: Canonical route geometry and GPX lat/lon MUST be WGS84. Never write GCJ-02 or vendor-shifted coords into WGS84/GPX; transform only at explicit display/provider boundaries.

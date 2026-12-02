@@ -13,7 +13,7 @@ GEOD = Geod(ellps="WGS84")
 PARAMS = dict(step_m=25, smooth_radius_m=50, hysteresis_m=3,
               grade_window_m=100, climb_min_length_m=300, climb_min_ascent_m=20,
               merge_descent_m=8, merge_distance_m=150)
-VERSION = "m0-v0.1"
+VERSION = "m1-v0.2"
 
 
 def distances(geometry):
@@ -99,29 +99,42 @@ def smooth_window(d, raw, a, b):
 def process(d, raw):
     out = [None]*len(raw)
     for a, b in runs(raw):
-        smooth = smooth_window(d, raw, a, b)
-        # Confirm extrema only after a 3m reversal; interpolate retained extrema.
-        # Unlike a dead-band staircase, this does not create artificial grade jumps.
-        knots, extreme, direction = [0], 0, 0
-        for i in range(1,len(smooth)):
-            delta = smooth[i]-smooth[extreme]
-            if direction == 0:
-                if abs(smooth[i]-smooth[0]) >= PARAMS['hysteresis_m']:
-                    direction = 1 if smooth[i] > smooth[0] else -1
-                    extreme = i
-            elif delta*direction >= 0:
-                extreme = i
-            elif abs(delta) >= PARAMS['hysteresis_m']:
-                knots.append(extreme)
-                direction *= -1
-                extreme = i
-        if extreme > knots[-1]:
-            knots.append(extreme)
-        if len(smooth)-1 > knots[-1]:
-            knots.append(len(smooth)-1)
-        filtered = np.interp(d[a:b], [d[a+k] for k in knots], [smooth[k] for k in knots])
-        out[a:b] = [float(v) for v in filtered]
+        out[a:b] = smooth_window(d, raw, a, b)
     return out
+
+
+def ascent_hysteresis(values, threshold=PARAMS['hysteresis_m']):
+    """Return (ascent, descent), confirming excursions strictly > threshold.
+
+    Unknown intervals reset anchors. An unconfirmed terminal reversal is
+    excluded; a confirmed trend includes its last extreme. Never alters z.
+    """
+    if threshold < 0:
+        raise ValueError('Negative hysteresis threshold')
+    up = down = 0.0
+    for a, b in runs(values):
+        low = high = anchor = extreme = values[a]
+        direction = 0
+        for value in values[a+1:b]:
+            if direction == 0:
+                low, high = min(low, value), max(high, value)
+                if value-low > threshold:
+                    anchor, extreme, direction = low, value, 1
+                elif high-value > threshold:
+                    anchor, extreme, direction = high, value, -1
+            elif (value-extreme)*direction >= 0:
+                extreme = value
+            elif abs(value-extreme) > threshold:
+                if direction == 1:
+                    up += extreme-anchor
+                else:
+                    down += anchor-extreme
+                anchor, extreme, direction = extreme, value, -direction
+        if direction == 1:
+            up += extreme-anchor
+        elif direction == -1:
+            down += anchor-extreme
+    return up, down
 
 
 def ascent(values):
@@ -150,7 +163,7 @@ def climbs(d, z):
     found = []
     def emit(a, b):
         length = d[b]-d[a]
-        gain = ascent(z[a:b+1])
+        gain = ascent_hysteresis(z[a:b+1])[0]
         if length >= PARAMS['climb_min_length_m'] and gain >= PARAMS['climb_min_ascent_m']:
             found.append(dict(start_m=d[a], end_m=d[b], length_m=length,
                               cumulative_ascent=gain, net_elevation_gain=z[b]-z[a],
@@ -210,11 +223,24 @@ def analyze(sample, sampler):
              elevation_processed=z, elevation_validity=validity,
              analysis_params_version=VERSION, analysis_params=PARAMS.copy(),
              grade_100m=[grade_at(d,z,t-50,t+50) for t in d], climbs=climbs(d,z))
-    r['summary'] = dict(distance_m=d[-1], known_ascent_m=ascent(z),
-                        known_descent_m=ascent([None if x is None else -x for x in z]),
+    gain, loss = ascent_hysteresis(z)
+    merged = []
+    for s in sorted(uncertain, key=lambda s: s['start_m']):
+        if merged and s['start_m'] <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], s['end_m'])
+        else:
+            merged.append([s['start_m'], s['end_m']])
+    r['summary'] = dict(distance_m=d[-1], known_ascent_m=gain,
+                        known_descent_m=loss,
+                        uncertain_distance_m=sum(b-a for a,b in merged),
                         steepest_100m=steepest(d,z,0,d[-1]),
                         elevation_status='partial_estimate' if uncertain else 'DEM_estimate',
                         note='GLO-30 DSM ~30m; not measured road altitude; unknown intervals excluded')
-    r.pop('route_version_id', None)
-    r['route_version_id'] = 'm0-'+hashlib.sha256(json.dumps(r,sort_keys=True,allow_nan=False).encode()).hexdigest()[:24]
+    identify(r)
     return r
+
+
+def identify(route):
+    route.pop('route_version_id', None)
+    route['route_version_id'] = 'v1-'+hashlib.sha256(json.dumps(route,sort_keys=True,allow_nan=False).encode()).hexdigest()[:24]
+    return route

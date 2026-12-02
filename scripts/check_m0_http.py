@@ -1,4 +1,4 @@
-"""Real HTTP smoke test on loopback, using explicitly synthetic isolated data."""
+"""Real HTTP smoke test on loopback; synthetic data requires --synthetic-test."""
 import json
 import argparse
 import socket
