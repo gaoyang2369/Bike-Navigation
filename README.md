@@ -38,11 +38,11 @@ Bike-Navigation/
     └── progress/              # 进度与交接 — current status & session handoff log
 ```
 
-## Getting Started (M2-B Web Planner)
+## Getting Started (M2-C Web Planner)
 
 1. Read [AGENTS.md](AGENTS.md) for non-negotiable engineering, licensing, CRS, and Git rules.
-2. Review the [current status](docs/progress/status.md) and [M2-B routing and search results](docs/evidence/m2b-verification.md). Run the [M1-A data setup](docs/evidence/m1a-verification.md) in order, starting with both verified GLO-30 GeoTIFFs.
-3. Once the OSM extract, POI index and DEM are available, prepare the bicycle extract and offline layers, build the web app and launch from the repository root. The launcher verifies the offline elevation cache and builds the six-profile M2-B graph on first start.
+2. Review the [current status](docs/progress/status.md) and [M2-B routing and search results](docs/evidence/m2b-verification.md) and the [M2-C engine comparison](docs/evidence/m2c-brouter-vs-graphhopper.md). Run the [M1-A data setup](docs/evidence/m1a-verification.md) in order, starting with both verified GLO-30 GeoTIFFs.
+3. Once the OSM extract, POI index and DEM are available, prepare the bicycle extract and offline layers, build the web app and launch from the repository root. The launcher verifies the offline elevation cache and builds the six-profile M2-C graph with urban density on first start.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
