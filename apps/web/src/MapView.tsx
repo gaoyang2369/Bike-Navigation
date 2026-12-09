@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import type { Climb, Place, Route, Trip } from "./types";
-import { gradeStyle, readPoint, roadAt, routePins } from "./model";
+import { gradeStyle, readPoint, routePins } from "./model";
 
 const credit =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 const cartoKey = import.meta.env.VITE_CARTO_BASEMAP_KEY?.trim();
 const layers = {
   carto: {
-    label: cartoKey ? "Carto 简洁" : "Carto 简洁（未启用）",
+    label: "Carto 简洁",
     url: `https://{s}.basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}{r}.png?key=${encodeURIComponent(cartoKey ?? "")}`,
     attribution: `${credit} &copy; <a href="https://carto.com/attributions">CARTO</a>`,
   },
@@ -23,6 +23,39 @@ const layers = {
     attribution: credit,
   },
 };
+function useOverlay(map: React.RefObject<L.Map | null>, name: string, enabled: boolean) {
+  const [message, setMessage] = useState("");
+  useEffect(() => {
+    setMessage("");
+    if (!enabled || !map.current) return;
+    const m = map.current;
+    const controller = new AbortController();
+    const group = L.layerGroup().addTo(m);
+    const personal = name === "personal-heatmap";
+    const pane = personal ? "personalHeatmap" : "cyclingNetwork";
+    const renderer = L.canvas({ pane }).addTo(m);
+    (async () => {
+      const response = await fetch(`/api/v1/overlays/${name}`, { signal: controller.signal });
+      if (!response.ok) throw new Error();
+      const data = await response.json();
+      if (controller.signal.aborted) return;
+      if (!data.features.length) setMessage(data.message || "暂无图层数据。");
+      L.geoJSON(data, {
+        pane, interactive: false, attribution: personal ? undefined : credit,
+        style: () => personal ? {} : { renderer, color: "#128779", weight: 3, opacity: 0.65 },
+        pointToLayer: (feature, point) => {
+          const level = Math.min(6, Math.log2(1 + feature.properties.count));
+          return L.circleMarker(point, { pane, renderer, interactive: false, radius: 4 + level,
+            stroke: true, color: "#ffad33", weight: 5 + level, opacity: .12,
+            fillColor: level > 2 ? "#e84323" : "#ff8e29", fillOpacity: .22 + .09 * level });
+        },
+      }).addTo(group);
+    })().catch(() => { if (!controller.signal.aborted) setMessage("本地图层读取失败，可关闭后重试。"); });
+    return () => { controller.abort(); group.remove(); renderer.remove(); };
+  }, [map, name, enabled]);
+  return message;
+}
+
 export default function MapView({
   routes,
   active,
@@ -50,6 +83,8 @@ export default function MapView({
   events.current = { onIndex, onSelect, onPick };
   const [basemap, setBasemap] = useState<keyof typeof layers>("cycle");
   const [tileError, setTileError] = useState(false);
+  const [network, setNetwork] = useState(false);
+  const [heat, setHeat] = useState(false);
   const route = routes[active];
   useEffect(() => {
     const m = L.map(container.current!, {
@@ -59,6 +94,8 @@ export default function MapView({
       maxZoom: 18,
     }).setView([22.5431, 114.0579], 12);
     map.current = m;
+    m.createPane("cyclingNetwork").style.zIndex = "320";
+    m.createPane("personalHeatmap").style.zIndex = "330";
     const snapPane = m.createPane("snapPane");
     snapPane.style.zIndex = "610";
     snapPane.style.pointerEvents = "none";
@@ -80,6 +117,8 @@ export default function MapView({
       snapRenderer.current = null;
     };
   }, []);
+  const networkMessage = useOverlay(map, "cycling-network", network);
+  const heatMessage = useOverlay(map, "personal-heatmap", heat);
   useEffect(() => {
     const m = map.current!;
     setTileError(false);
@@ -291,14 +330,6 @@ export default function MapView({
   }, [route, climb]);
   return (
     <>
-      {route && (
-        <div className="route-hud" data-testid="road-hud">
-          {roadAt(route, index)}
-          {route.elevation_validity[index] !== "valid" && (
-            <small>桥隧/高程未知 · 坡度中断</small>
-          )}
-        </div>
-      )}
       <div ref={container} className="map" aria-label="深圳 WGS84 骑行地图" />
       <div className="map-tools">
         <label>
@@ -308,17 +339,23 @@ export default function MapView({
             value={basemap}
             onChange={(e) => setBasemap(e.target.value as keyof typeof layers)}
           >
-            {Object.entries(layers).map(([key, value]) => (
+            {Object.entries(layers).filter(([key]) => key !== "carto" || cartoKey).map(([key, value]) => (
               <option
                 key={key}
                 value={key}
-                disabled={key === "carto" && !cartoKey}
               >
                 {value.label}
               </option>
             ))}
           </select>
         </label>
+        <details>
+          <summary>骑行图层</summary>
+          <label><input type="checkbox" checked={network} onChange={e => setNetwork(e.target.checked)} />深圳绿道/骑行网</label>
+          <label><input type="checkbox" checked={heat} onChange={e => setHeat(e.target.checked)} />我的热力图</label>
+          {networkMessage && <p role="status">{networkMessage}</p>}
+          {heatMessage && <p role="status">{heatMessage}</p>}
+        </details>
       </div>
       {tileError && (
         <div className="tile-warning" role="status">

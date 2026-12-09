@@ -40,7 +40,7 @@ Vite 开发服务器将 `/api` 与 `/health` 代理至本机 8000。构建后的
 
 默认 CyclOSM，可切换 OSM 标准。两者使用 WGS84 经纬度定位、Web Mercator 瓦片显示，无 GCJ-02 偏移。保留屏幕上的 OSM / CyclOSM / OSM France 署名。M1-C 通过同源 `/api/v1/tiles/` 按需缓存单张瓦片 7 天（深圳 z10–18），缓存位于 gitignored `data/processed/tile-cache/`；不提供批量预取或离线下载。首次新视野仍依赖外网，命中后从本机读取。
 
-CARTO 自 2026 年 9 月起要求 key，无 key 实测返回占位水印。因此 Carto 选项未配置时禁用，不影响其他底图。若需要启用，请本人在 [CARTO 官方页面](https://carto.com/basemaps/apikey/) 申请并确认适用条款，将 `VITE_CARTO_BASEMAP_KEY` 放入 gitignored 的 `apps/web/.env.local`，重新构建。它是浏览器可见的底图访问 key，应配置来源限制，不能填入服务端秘密。未开通付费服务；本次未验证带 key 的 Carto 瓦片。
+CARTO 自 2026 年 9 月起要求 key，无 key 实测返回占位水印。因此 Carto 选项未配置时隐藏，不影响其他底图。若需要启用，请本人在 [CARTO 官方页面](https://carto.com/basemaps/apikey/) 申请并确认适用条款，将 `VITE_CARTO_BASEMAP_KEY` 放入 gitignored 的 `apps/web/.env.local`，重新构建。它是浏览器可见的底图访问 key，应配置来源限制，不能填入服务端秘密。未开通付费服务；本次未验证带 key 的 Carto 瓦片。
 
 ## 文件职责
 

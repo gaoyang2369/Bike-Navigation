@@ -3,9 +3,11 @@ import type { Place } from "./types";
 import { geocode } from "./api";
 
 const categories: Record<string, string> = {
-  park: "公园",
+  park: "公园 / 海滩",
   peak: "山峰",
-  station: "车站",
+  metro: "地铁站",
+  parking: "停车场",
+  bus_stop: "公交站",
   road: "道路",
   place: "地名",
   landmark: "地标",

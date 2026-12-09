@@ -51,6 +51,7 @@ const examples = [
 ];
 export default function App() {
   const [trip, setTrip] = useState<Trip>({
+    avoid_unpaved: true,
     origin: null,
     destination: null,
     waypoints: [],
@@ -142,7 +143,7 @@ export default function App() {
       if (!origin || !destination)
         throw new Error("暂未找到示例地点，请尝试中文搜索或地图选点。");
       if (request.current !== id) return;
-      const next = { origin, destination, waypoints: [] };
+      const next = { ...tripRef.current, origin, destination, waypoints: [] };
       setTrip(next);
       tripRef.current = next;
       const response = await plan(next, signal);
@@ -235,6 +236,11 @@ export default function App() {
               </button>
             )}
           </div>
+          <label className="road-bike-option">
+            <input type="checkbox" checked={!!trip.avoid_unpaved}
+              onChange={(e) => change({ ...trip, avoid_unpaved: e.target.checked }, true)} />
+            公路车（严避土路）
+          </label>
           {editing ? (
             <>
               <div className="locations">
@@ -263,6 +269,7 @@ export default function App() {
                   onClick={() =>
                     change(
                       {
+                        ...trip,
                         origin: trip.destination,
                         destination: trip.origin,
                         waypoints: [...trip.waypoints].reverse(),
@@ -304,7 +311,7 @@ export default function App() {
                 <button
                   className="clear-button"
                   onClick={() => {
-                    change({ origin: null, destination: null, waypoints: [] });
+                    change({ ...trip, origin: null, destination: null, waypoints: [] });
                     setSearchReset((n) => n + 1);
                     setNotice("");
                     setPoint(null);
@@ -537,6 +544,20 @@ export default function App() {
                     · 不代表铺装
                   </span>
                 </div>
+                {route.surface_summary.risk_distance_m && (
+                  <dl className="surface-risk" aria-label="路面标注">
+                    {([
+                      ["confirmed_paved", "已标沥青 / 水泥 / 铺装"],
+                      ["unknown_regular_road", "常规公路 · 路面未标"],
+                      ["unknown_high_risk", "山径等未确认路段 · 高风险"],
+                      ["confirmed_unpaved_or_rough", "已标非铺装 / 颠簸路面"],
+                    ] as const).map(([tier, label]) => (
+                      <div key={tier} className={tier}>
+                        <dt>{label}</dt><dd>{km(route.surface_summary.risk_distance_m![tier])} km</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
                 <ElevationChart
                   route={route}
                   index={safeIndex}

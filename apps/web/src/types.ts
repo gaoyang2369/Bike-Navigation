@@ -9,6 +9,7 @@ export interface Place {
   subtitle?: string;
 }
 export interface Trip {
+  avoid_unpaved?: boolean;
   origin: Place | null;
   destination: Place | null;
   waypoints: Place[];
@@ -56,7 +57,7 @@ export interface Route {
     elevation_status: string;
   };
   delta_vs_primary: { distance_delta_m: number; ascent_delta_m: number };
-  surface_summary: { unknown_fraction: number };
+  surface_summary: { unknown_fraction: number; risk_distance_m?: Record<"confirmed_paved" | "unknown_regular_road" | "unknown_high_risk" | "confirmed_unpaved_or_rough", number> };
   source: { attribution: string };
   gpx_url: string;
 }

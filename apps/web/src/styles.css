@@ -162,8 +162,8 @@ a {
   flex: 1;
 }
 .search-box {
-  position: relative;
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   gap: 10px;
   align-items: center;
   border-bottom: 1px solid var(--line);
@@ -195,11 +195,8 @@ input::placeholder {
   height: 48px;
 }
 .search-results {
-  position: absolute;
-  top: 100%;
-  left: -10px;
-  right: -40px;
-  max-height: 240px;
+  grid-column: 1 / -1;
+  max-height: min(24dvh, 210px);
   overflow: auto;
   background: var(--paper);
   box-shadow: 0 10px 30px #163e3030;
@@ -1125,37 +1122,21 @@ input::placeholder {
   padding: 8px;
   font-size: 12px;
 }
-.route-hud {
-  position: absolute;
-  z-index: 400;
-  top: 85px;
-  right: 70px;
-  background: #fffef9ed;
-  padding: 9px 13px;
-  max-width: 300px;
-  border-radius: 10px;
-  font-size: 12px;
-  box-shadow: 0 4px 20px #22382016;
-}
-.route-hud small {
-  display: block;
-  color: #64748b;
-  margin-top: 3px;
-}
 .road-readout {
   font-size: 12px;
   color: #355b46;
   margin-bottom: 10px;
   line-height: 1.5;
 }
+
+.road-bike-option, .map-tools details label { display: flex; align-items: center; gap: 6px; min-height: 30px; font-size: 12px; }
+.road-bike-option { color: var(--ink); }
+.map-tools summary { cursor: pointer; padding: 5px 0; }
+.map-tools details p { max-width: 160px; }
+.surface-risk { font-size: 12px; }
+.surface-risk > div { display: flex; justify-content: space-between; padding: 4px 0; }
+.surface-risk dd { font-variant-numeric: tabular-nums; }
+.surface-risk .unknown_high_risk { color: #964914; }
 @media (max-width: 899px) {
-  .route-hud {
-    top: 165px;
-    right: 14px;
-    max-width: 230px;
-    font-size: 11px;
-  }
-  .is-editing .route-hud {
-    top: 310px;
-  }
+  .planner:has(.search-results) { overflow-y: auto; max-height: 55dvh; }
 }

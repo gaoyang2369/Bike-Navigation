@@ -67,9 +67,8 @@ test("snapped route pins, road HUD, expandable audit and clear action", async ({
       .toBe(true);
   }
   await page.getByRole("slider").press("End");
-  await expect(page.getByTestId("road-hud")).toContainText(
-    (await page.getByTestId("road-readout").textContent())!,
-  );
+  await expect(page.getByTestId("road-hud")).toHaveCount(0);
+  await expect(page.getByTestId("road-readout")).not.toBeEmpty();
   await page.locator(".drawer").evaluate((drawer) => {
     drawer.scrollTop = 0;
   });
@@ -200,12 +199,12 @@ test("search, map selection, location fallback and edit invalidates export", asy
   await page.goto("/");
   await page.getByRole("combobox", { name: "起点" }).fill("深圳湾公园");
   await page
-    .getByRole("option", { name: /^深圳湾公园.*公园$/ })
+    .getByRole("option", { name: /^深圳湾公园.*公园 \/ 海滩$/ })
     .first()
     .click();
   await page.getByRole("combobox", { name: "终点" }).fill("莲花山公园");
   await page
-    .getByRole("option", { name: /^莲花山公园.*公园$/ })
+    .getByRole("option", { name: /^莲花山公园.*公园 \/ 海滩$/ })
     .first()
     .click();
   await page.getByRole("button", { name: "规划骑行路线 →" }).click();
@@ -230,7 +229,7 @@ test("search, map selection, location fallback and edit invalidates export", asy
   await expect(page.getByRole("status")).toContainText("定位暂不可用");
 });
 
-test("desktop responsive layout, available tiles and disabled unconfigured Carto", async ({
+test("desktop responsive layout, available tiles and hidden unconfigured Carto", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -238,7 +237,7 @@ test("desktop responsive layout, available tiles and disabled unconfigured Carto
   const selector = page.getByRole("combobox", { name: "切换底图" });
   await selector.selectOption("cycle");
   await selector.selectOption("osm");
-  await expect(selector.locator('option[value="carto"]')).toBeDisabled();
+  await expect(selector.locator('option[value="carto"]')).toHaveCount(0);
   await page.getByRole("button", { name: /从海风，骑向城市/ }).click();
   await expect(page.getByRole("tab", { name: /综合推荐/ })).toBeVisible({
     timeout: 20000,
@@ -267,9 +266,9 @@ test("Shijing to Dameisha shows all strategies and draws the 101 m destination s
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/");
   await page.getByRole("combobox", { name: "起点" }).fill("石井地铁站");
-  await page.getByRole("option", { name: /^石井地铁站/ }).first().click();
+  await page.getByRole("option", { name: /^石井.*坪山区.*地铁站/ }).first().click();
   await page.getByRole("combobox", { name: "终点" }).fill("大梅沙");
-  await page.getByRole("option", { name: /^大梅沙\s/ }).first().click();
+  await page.getByRole("option", { name: /^大梅沙.*盐田区.*地铁站/ }).first().click();
   const planned = page.waitForResponse((r) => r.url().endsWith("/api/v1/plan") && r.request().method() === "POST");
   await page.getByRole("button", { name: "规划骑行路线 →" }).click();
   const route = (await (await planned).json()).candidates[0];
@@ -278,7 +277,7 @@ test("Shijing to Dameisha shows all strategies and draws the 101 m destination s
   await expect(page.getByRole("tab", { name: /综合推荐/ })).toBeVisible();
   await expect(page.getByRole("tab", { name: /少爬坡优先/ })).toBeVisible();
   await expect(page.getByRole("tab", { name: /绿道休闲/ })).toBeVisible();
-  await expect(page.locator(".access-warning").filter({ hasText: "06:00–18:00" })).toBeVisible();
+  await expect(page.locator(".access-warning")).toHaveCount(route.access_warnings.length);
   await expect(page.locator(".candidate-delta .metric-unit").first()).toHaveCSS("white-space", "nowrap");
   const line = page.locator(".snap-connector-destination");
   const dot = page.locator(".snap-original-destination");
@@ -300,8 +299,36 @@ test("Shijing to Dameisha shows all strategies and draws the 101 m destination s
     };
   });
   expect(endpoints.abovePins).toBe(true);
-  expect(endpoints.length).toBeGreaterThan(3);
+  // The strict detour fits at a wider zoom. Compare the connector with the two
+  // rendered markers instead of assuming a fixed pixels-per-metre scale.
+  expect(endpoints.length).toBeGreaterThan(0);
   expect(Math.hypot(endpoints.end[0] - box.x - 14, endpoints.end[1] - box.y - 32)).toBeLessThan(2);
   const original = (await dot.boundingBox())!;
+  const separation = Math.hypot(box.x + 14 - original.x - original.width / 2,
+    box.y + 32 - original.y - original.height / 2);
+  expect(Math.abs(endpoints.length - separation)).toBeLessThan(1);
   expect(Math.hypot(endpoints.start[0] - original.x - original.width / 2, endpoints.start[1] - original.y - original.height / 2)).toBeLessThan(2);
+});
+
+
+test("local overlays, road bike recalculation and surface tiers", async ({ page }) => {
+  await page.setViewportSize({width: 1440, height: 1000});
+  await page.goto("/");
+  await page.getByText("骑行图层", {exact:true}).click();
+  const network = page.waitForResponse(r => r.url().endsWith("/overlays/cycling-network"));
+  await page.getByLabel("深圳绿道/骑行网").check();
+  expect((await (await network).json()).features.length).toBeGreaterThan(0);
+  await expect(page.locator(".leaflet-cyclingNetwork-pane canvas")).toHaveCount(1);
+  const heat = page.waitForResponse(r => r.url().endsWith("/overlays/personal-heatmap"));
+  await page.getByLabel("我的热力图").check();
+  expect((await (await heat).json()).type).toBe("FeatureCollection");
+  await page.getByLabel("深圳绿道/骑行网").uncheck();
+  await expect(page.locator(".leaflet-cyclingNetwork-pane canvas")).toHaveCount(0);
+  await page.getByRole("button", {name:/在山路里找点挑战/}).click();
+  await expect(page.locator(".surface-risk dt")).toHaveCount(4);
+  const id = await page.getByTestId("active-version").textContent();
+  const changed = page.waitForResponse(r => r.url().endsWith("/api/v1/plan"));
+  await page.getByLabel("公路车（严避土路）").uncheck();
+  expect((await changed).request().postDataJSON().avoid_unpaved).toBe(false);
+  await expect(page.getByTestId("active-version")).not.toHaveText(id!);
 });
