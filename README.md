@@ -38,17 +38,22 @@ Bike-Navigation/
     └── progress/              # 进度与交接 — current status & session handoff log
 ```
 
-## Getting Started (M2 Web Planner)
+## Getting Started (M2-B Web Planner)
 
 1. Read [AGENTS.md](AGENTS.md) for non-negotiable engineering, licensing, CRS, and Git rules.
-2. Review the [current status](docs/progress/status.md) and [M2 routing results](docs/evidence/m2-multi-strategy-routing.md). Run the [M1-A data setup](docs/evidence/m1a-verification.md) in order, starting with both verified GLO-30 GeoTIFFs.
-3. Once the OSM extract, POI index and DEM are available, prepare the M2 bicycle extract, build the web app and launch from the repository root. The launcher verifies the offline elevation cache and builds the M2 graph on first start.
+2. Review the [current status](docs/progress/status.md) and [M2-B routing and search results](docs/evidence/m2b-verification.md). Run the [M1-A data setup](docs/evidence/m1a-verification.md) in order, starting with both verified GLO-30 GeoTIFFs.
+3. Once the OSM extract, POI index and DEM are available, prepare the bicycle extract and offline layers, build the web app and launch from the repository root. The launcher verifies the offline elevation cache and builds the six-profile M2-B graph on first start.
 
 ```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe scripts/setup_shenzhen_routing.py
+.\.venv\Scripts\python.exe scripts/build_shenzhen_poi_index.py
+.\.venv\Scripts\python.exe scripts/build_cycling_overlay.py
 npm.cmd --prefix apps/web ci
 npm.cmd --prefix apps/web run build
 .\.venv\Scripts\python.exe scripts/start_app.py
 ```
 
 Open the printed WLAN URL on the same Wi-Fi. Choose locations, compare the available routing strategies and slopes, then export the active candidate's GPX. Device import and field accuracy remain subject to physical testing. See the [Web app instructions](apps/web/README.md) for development, optional Carto configuration and checks.
+
+If port 8989 serves an older project engine, stop its launcher or run `scripts/start_app.py --restart-routing` with the project Python interpreter. To display authorized personal rides, place GPX files in `data/private/rides/` and run `scripts/import_personal_heatmap.py`. The default endpoint privacy radius is 500 m. Only the derived frequency grid is served to clients of the local app.
