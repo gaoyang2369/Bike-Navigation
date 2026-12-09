@@ -1,7 +1,8 @@
 graphhopper:
   datareader.file: data/processed/shenzhen-m2b-bike.osm.pbf
-  graph.location: data/processed/shenzhen-m2b-gh
-  graph.encoded_values: bike_access,bike_average_speed,bike_priority,bike_network,road_environment,road_class,surface,smoothness,max_speed,roundabout,mtb_rating,hike_rating,road_access,average_slope,max_slope,osm_way_id
+  graph.location: data/processed/shenzhen-m2c-gh
+  graph.encoded_values: bike_access,bike_average_speed,bike_priority,bike_network,road_environment,road_class,surface,smoothness,max_speed,roundabout,mtb_rating,hike_rating,road_access,average_slope,max_slope,osm_way_id,urban_density,road_class_link
+  graph.urban_density.threads: 4
   graph.elevation.provider: hgt
   graph.elevation.cache_dir: data/processed/gh-elevation
   graph.elevation.dataaccess: RAM

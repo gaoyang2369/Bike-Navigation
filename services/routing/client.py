@@ -146,7 +146,9 @@ class RoutingClient:
             response.raise_for_status()
             info = response.json()
             profiles = info.get('profiles', [])
-            return dict(ready=info.get('elevation') is True and configured_profiles() == {p['name'] for p in profiles},
+            return dict(ready=info.get('elevation') is True
+                        and 'urban_density' in info.get('encoded_values', {})
+                        and configured_profiles() == {p['name'] for p in profiles},
                         engine='GraphHopper',version=info.get('version'),profiles=profiles)
         except (httpx.HTTPError,ValueError,AttributeError,TypeError,KeyError):
             return dict(ready=False,engine='GraphHopper')
@@ -216,7 +218,7 @@ class RoutingClient:
         try:
             body = response.json()
             manifest = json.loads((ROOT/'data/processed/routing-manifest-m2b.json').read_text(encoding='utf-8'))
-            graph_inputs = json.loads((ROOT/'data/processed/m2b-graph-input-signature.json').read_text(encoding='utf-8'))
+            graph_inputs = json.loads((ROOT/'data/processed/m2c-graph-input-signature.json').read_text(encoding='utf-8'))
             if graph_inputs.get('data/processed/shenzhen-m2b-bike.osm.pbf') != manifest['bike_extract']['sha256']:
                 raise RoutingError('Routing graph and OSM manifest differ; rebuild/restart GraphHopper')
             accepted = []

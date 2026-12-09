@@ -206,7 +206,7 @@ def test_graphhopper_details_reach_elevation(monkeypatch,tmp_path):
     (root/'routing-manifest-m2b.json').write_text(json.dumps(dict(graphhopper_version='test',
         signature={'source_sha256':'fixture','policy':'test'},bike_extract={'sha256':'test'},
         attribution='Synthetic OSM response',data_timestamp='2026-12-02')))
-    (root/'m2b-graph-input-signature.json').write_text(json.dumps({'data/processed/shenzhen-m2b-bike.osm.pbf':'test'}))
+    (root/'m2c-graph-input-signature.json').write_text(json.dumps({'data/processed/shenzhen-m2b-bike.osm.pbf':'test'}))
     monkeypatch.setattr(client_module,'ROOT',tmp_path)
     g = [[114,22.55],[114.002,22.55],[114.004,22.55],[114.009,22.55]]
     path = dict(points={'coordinates':[[*p, 999] for p in g]},
@@ -228,6 +228,6 @@ def test_graphhopper_details_reach_elevation(monkeypatch,tmp_path):
         if v=='bridge':
             assert r['elevation_processed'][i] is None and r['grade_100m'][i] is None
     assert r['surface_summary']['unknown_fraction']==1
-    (root/'m2b-graph-input-signature.json').write_text(json.dumps({'data/processed/shenzhen-m2b-bike.osm.pbf':'stale'}))
+    (root/'m2c-graph-input-signature.json').write_text(json.dumps({'data/processed/shenzhen-m2b-bike.osm.pbf':'stale'}))
     with pytest.raises(RoutingError,match='manifest differ'):
         RoutingClient().route([{'lon':p[0],'lat':p[1]} for p in (g[0],g[-1])])

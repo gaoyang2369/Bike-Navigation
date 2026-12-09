@@ -39,7 +39,7 @@ def verify_case(client, points, output, **options):
     candidates = []
     for route in routes:
         identity = route['route_version_id']
-        assert identity.startswith('v1-') and route['analysis_params_version'] == 'm1-v0.2'
+        assert identity.startswith('v1-') and route['analysis_params_version'] == 'm1-v0.3'
         assert route['source']['access_policy'] == POLICY_VERSION
         assert len(route['snapped_waypoints']) == len(points)
         stored = call(client.get('/api/v1/routes/'+identity))
@@ -112,7 +112,7 @@ def main():
     parser.add_argument('--base-url', default='http://127.0.0.1:8000')
     parser.add_argument('--routing-url', default=DEFAULT_URL)
     args = parser.parse_args()
-    output = ROOT/'data/processed/m2b'
+    output = ROOT/'data/processed/m2c/http'
     gpx = output/'checked-gpx'
     gpx.mkdir(parents=True, exist_ok=True)
     history = json.loads((ROOT/'docs/evidence/m1c-metrics.json').read_text(encoding='utf-8'))
@@ -133,9 +133,12 @@ def main():
             print(f"{name}: {len(comparison['candidates'])} GPX/XSD PASS", flush=True)
         start, end = cases[0]['points']
         head = cases[0]['candidates']
-        assert [row['strategies'] for row in head] == [[s] for s in STRATEGIES]
-        # Strategies use edge costs. Independent DEM ascent can rank them differently.
-        assert head[1]['delta']['ascent_delta_m'] == head[1]['summary']['known_ascent_m'] - head[0]['summary']['known_ascent_m']
+        # With the urban cost curve the first two strategies share a corridor.
+        # The API merges their badges and returns a distinct balanced alternative.
+        assert [row['strategies'] for row in head] == [
+            ['balanced','less_climb'], ['greenway'], ['alternative']]
+        for candidate in head[1:]:
+            assert candidate['delta']['ascent_delta_m'] == candidate['summary']['known_ascent_m'] - head[0]['summary']['known_ascent_m']
         searches = {}
         for query, expected in [('大梅沙','park'),('石井地铁站','metro'),('天文台P1停车场','parking'),
                                 ('莲花山','peak'),('深圳湾公园','park'),('梧桐山','peak')]:

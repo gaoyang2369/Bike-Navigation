@@ -1,13 +1,31 @@
 {
-  "distance_influence": 25,
+  "distance_influence": 180,
   "priority": [
-    {"if": "average_slope >= 8", "multiply_by": "0.15"},
-    {"else_if": "average_slope >= 5", "multiply_by": "0.35"},
-    {"else_if": "average_slope >= 3", "multiply_by": "0.65"}
+    {
+      "if": "urban_density == RESIDENTIAL && average_slope >= 9",
+      "multiply_by": "0.45"
+    },
+    {
+      "if": "urban_density == RURAL && average_slope >= 8",
+      "multiply_by": "0.45"
+    },
+    {
+      "else_if": "urban_density == RURAL && average_slope >= 5",
+      "multiply_by": "0.65"
+    },
+    {
+      "else_if": "average_slope >= 8",
+      "multiply_by": "0.85"
+    },
+    {
+      "if": "max_slope >= 12",
+      "multiply_by": "0.9"
+    }
   ],
   "speed": [
-    {"if": "average_slope >= 8", "limit_to": "8"},
-    {"else_if": "average_slope >= 5", "limit_to": "11"},
-    {"else_if": "average_slope >= 3", "limit_to": "14"}
+    {
+      "if": "urban_density == RURAL && average_slope >= 8",
+      "limit_to": "9"
+    }
   ]
 }

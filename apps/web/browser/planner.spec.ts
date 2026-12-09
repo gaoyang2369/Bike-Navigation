@@ -118,8 +118,24 @@ test("map-to-profile selection, waypoint edits and reversal create fresh real pl
     "aria-valuenow",
     "0",
   );
-  // Nearby background point stays within snap range but avoids the interactive route stroke.
-  await page.mouse.click(pixel.x + 15, pixel.y);
+  // Find nearby empty map space; a fixed offset can land on a parallel candidate.
+  const background = await page.locator(".leaflet-overlay-pane canvas").evaluate((canvas: HTMLCanvasElement, origin) => {
+    const box = canvas.getBoundingClientRect();
+    const scale = canvas.width / box.width;
+    const ctx = canvas.getContext("2d")!;
+    for (const radius of [16, 24, 32]) {
+      for (let angle = 0; angle < Math.PI * 2; angle += Math.PI / 4) {
+        const x = Math.round(origin.x + radius * Math.cos(angle));
+        const y = Math.round(origin.y + radius * Math.sin(angle));
+        if (document.elementFromPoint(x, y) !== canvas) continue;
+        const size = Math.ceil(18 * scale);
+        const patch = ctx.getImageData((x - box.left - 9) * scale, (y - box.top - 9) * scale, size, size);
+        if (patch.data.every((value, i) => i % 4 !== 3 || value === 0)) return { x, y };
+      }
+    }
+    throw new Error("No empty map space near the planned route");
+  }, pixel);
+  await page.mouse.click(background.x, background.y);
   const viaPlan = page.waitForResponse((r) => r.url().endsWith("/api/v1/plan") && r.request().method() === "POST");
   await page.getByRole("button", { name: "加为途经点" }).click();
   await expect(page.locator(".route-heading")).toBeVisible({ timeout: 20000 });
