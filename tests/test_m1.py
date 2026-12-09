@@ -87,7 +87,7 @@ def test_reference_complete_clip_and_poi_index(tmp_path):
             assert all(n.location.valid() for n in o.nodes)
             if o.id==11:
                 assert o.tags['bicycle']=='no'
-    assert int(build(extracted,index)['count'])==4
+    assert int(build(extracted,index)['count'])==3
     assert build(extracted,index)['status']=='cached'
     assert geocode.search('测试 公园',path=index,photon=False)[0]['lon']==114.1
     assert geocode.search('%',path=index,photon=False)==[]
@@ -109,7 +109,7 @@ def test_plan_version_contract_waypoints_and_errors(monkeypatch,tmp_path):
     class FakeRouting:
         def status(self):
             return {'ready':True}
-        def route(self,points,alternatives):
+        def route(self,points,alternatives,avoid_unpaved=False):
             self.points = points
             s = sample()
             s['uncertain_segments'] = [dict(start_m=401,end_m=450,reason='bridge')]
@@ -148,7 +148,7 @@ def test_plan_version_contract_waypoints_and_errors(monkeypatch,tmp_path):
         assert client.get('/api/v1/geocode?q=公园').json()['results']==[]
         preflight = client.options('/api/v1/plan',headers={'Origin':'http://localhost:5173','Access-Control-Request-Method':'POST'})
         assert preflight.headers['access-control-allow-origin']=='http://localhost:5173'
-        monkeypatch.setattr(routing,'route',lambda *a: (_ for _ in ()).throw(RoutingError('offline')))
+        monkeypatch.setattr(routing,'route',lambda *a, **kw: (_ for _ in ()).throw(RoutingError('offline')))
         assert client.post('/api/v1/plan',json=req).status_code==503
 
 
@@ -181,7 +181,7 @@ def test_strategies_run_in_parallel_with_via_and_merge_tags(monkeypatch):
     routing = RoutingClient()
     points = [{'lon':114,'lat':22.55}]*3
 
-    def query(received, strategy, alternative=False):
+    def query(received, strategy, alternative=False, avoid_unpaved=False):
         assert received == points and not alternative
         gate.wait()
         route = sample()
@@ -203,10 +203,10 @@ def test_graphhopper_details_reach_elevation(monkeypatch,tmp_path):
     import services.routing.client as client_module
     root = tmp_path/'data/processed'
     root.mkdir(parents=True)
-    (root/'routing-manifest-m2.json').write_text(json.dumps(dict(graphhopper_version='test',
+    (root/'routing-manifest-m2b.json').write_text(json.dumps(dict(graphhopper_version='test',
         signature={'source_sha256':'fixture','policy':'test'},bike_extract={'sha256':'test'},
         attribution='Synthetic OSM response',data_timestamp='2026-12-02')))
-    (root/'m2-graph-input-signature.json').write_text(json.dumps({'data/processed/shenzhen-m2-bike.osm.pbf':'test'}))
+    (root/'m2b-graph-input-signature.json').write_text(json.dumps({'data/processed/shenzhen-m2b-bike.osm.pbf':'test'}))
     monkeypatch.setattr(client_module,'ROOT',tmp_path)
     g = [[114,22.55],[114.002,22.55],[114.004,22.55],[114.009,22.55]]
     path = dict(points={'coordinates':[[*p, 999] for p in g]},
@@ -228,6 +228,6 @@ def test_graphhopper_details_reach_elevation(monkeypatch,tmp_path):
         if v=='bridge':
             assert r['elevation_processed'][i] is None and r['grade_100m'][i] is None
     assert r['surface_summary']['unknown_fraction']==1
-    (root/'m2-graph-input-signature.json').write_text(json.dumps({'data/processed/shenzhen-m2-bike.osm.pbf':'stale'}))
+    (root/'m2b-graph-input-signature.json').write_text(json.dumps({'data/processed/shenzhen-m2b-bike.osm.pbf':'stale'}))
     with pytest.raises(RoutingError,match='manifest differ'):
         RoutingClient().route([{'lon':p[0],'lat':p[1]} for p in (g[0],g[-1])])

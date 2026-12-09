@@ -43,6 +43,7 @@ class Planner:
     def plan(self,request,directory):
         points = [request['origin'],*request.get('waypoints',[]),request['destination']]
         routing_options = {'strategies': request['strategies']} if request.get('strategies') is not None else {}
+        routing_options["avoid_unpaved"] = request.get("avoid_unpaved", False)
         samples,engine = self.routing.route(points,request.get('alternatives',True),**routing_options)
         try:
             tiles = dem_manifest()

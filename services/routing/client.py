@@ -5,6 +5,8 @@ import os
 from pathlib import Path
 import time
 import httpx
+import yaml
+from services.routing.rules import RULES
 from services.elevation.core import distances, GEOD
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -15,18 +17,23 @@ STRATEGY_LABELS = {
     'greenway': '绿道休闲',
 }
 STRATEGIES = tuple(STRATEGY_LABELS)
-PROFILES = {f'bike_{strategy}' for strategy in STRATEGIES}
-# Audited interior sections of Y241 in the Maluan mountain corridor.
-# See docs/evidence/m2-corridor-audit.md for the park's published opening hours.
-MALUAN_PARK_WAYS = {135643555, 140492846, 582208380, 582208381, 1317051349}
+def configured_profiles():
+    config = yaml.safe_load((ROOT/'services/routing/config.yml').read_text(encoding='utf-8'))
+    return {profile['name'] for profile in config['graphhopper']['profiles']}
+
+
+UNPAVED = set('unpaved dirt mud ground gravel grass sand compacted fine_gravel pebblestone'.split())
+REGULAR = set('primary secondary tertiary residential unclassified service living_street cycleway'.split())
 
 
 def access_warnings(details):
-    warnings = []
-    if any(way in MALUAN_PARK_WAYS for _, _, way in details.get('osm_way_id', ())):
-        warnings.append('途经马峦山郊野公园一带，公园开放 06:00–18:00，请核对入口及现场通行安排。')
-    if any(str(surface).lower() in {'unpaved','dirt','ground','gravel','grass','sand'} for _, _, surface in details.get('surface', ())):
+    ways = {way for _, _, way in details.get('osm_way_id', ())}
+    warnings = [rule['reason'] for rule in RULES if rule['action'] == 'warn' and ways.intersection(rule['way_ids'])]
+    if any(str(surface).lower() in UNPAVED for _, _, surface in details.get('surface', ())):
         warnings.append('含 OSM 标记的非铺装路段。')
+    streets = {v for _, _, v in details.get('street_name', ())}
+    if '葵坝公路' in streets and '坪山金田路' in streets:
+        warnings.append('坪山至大鹏绕经小桂方向。金龟隧道及快速路主道受限，尚未核实贯通的可骑辅道；沿途部分路面未标。')
     return warnings
 
 
@@ -47,7 +54,7 @@ def intervals(details,d):
     return out
 
 
-def surfaces(details,d):
+def surfaces(details,d,segments=None):
     lengths = {}
     covered = 0.0
     previous = 0
@@ -62,7 +69,19 @@ def surfaces(details,d):
         lengths[key] = lengths.get(key,0)+length
         covered += length
     lengths['unknown'] = lengths.get('unknown',0)+max(0,d[-1]-covered)
-    return dict(by_surface=[dict(surface=k,distance_m=v,fraction=v/d[-1]) for k,v in sorted(lengths.items())],
+    if segments is None:
+        segments = road_segments({'surface': details}, d)
+    risk = dict(confirmed_paved=0., unknown_regular_road=0., unknown_high_risk=0., confirmed_unpaved_or_rough=0.)
+    for segment in segments:
+        surface = (segment['surface'] or 'missing').lower()
+        if surface in {'asphalt','concrete','paved'}:
+            tier = 'confirmed_paved'
+        elif surface in UNPAVED | {'cobblestone','sett','paving_stones','wood'}:
+            tier = 'confirmed_unpaved_or_rough'
+        else:
+            tier = 'unknown_regular_road' if segment['road_class'] in REGULAR else 'unknown_high_risk'
+        risk[tier] += segment['end_m'] - segment['start_m']
+    return dict(risk_distance_m=risk, by_surface=[dict(surface=k,distance_m=v,fraction=v/d[-1]) for k,v in sorted(lengths.items())],
                 unknown_fraction=lengths['unknown']/d[-1],note='OSM tags only; unknown is not paved')
 
 
@@ -127,12 +146,12 @@ class RoutingClient:
             response.raise_for_status()
             info = response.json()
             profiles = info.get('profiles', [])
-            return dict(ready=info.get('elevation') is True and PROFILES <= {p['name'] for p in profiles},
+            return dict(ready=info.get('elevation') is True and configured_profiles() == {p['name'] for p in profiles},
                         engine='GraphHopper',version=info.get('version'),profiles=profiles)
         except (httpx.HTTPError,ValueError,AttributeError,TypeError,KeyError):
             return dict(ready=False,engine='GraphHopper')
 
-    def route(self, points, alternatives=True, strategies=None):
+    def route(self, points, alternatives=True, strategies=None, avoid_unpaved=False):
         requested = tuple(s for s in STRATEGIES if s in strategies) if strategies is not None else (
             STRATEGIES if alternatives else ('balanced',)
         )
@@ -142,7 +161,7 @@ class RoutingClient:
         started = time.perf_counter()
         accepted, failures, errors = [], {}, []
         with ThreadPoolExecutor(max_workers=len(requested)) as pool:
-            pending = {s: pool.submit(self._query, points, s) for s in requested}
+            pending = {s: pool.submit(self._query, points, s, avoid_unpaved=avoid_unpaved) for s in requested}
             # Stable order regardless of which profile returns first.
             for strategy, future in pending.items():
                 try:
@@ -164,7 +183,7 @@ class RoutingClient:
         if (alternatives and len(points) == 2 and len(accepted) < 3
                 and 'balanced' in requested and 'balanced' not in failures):
             try:
-                extra = self._query(points, 'balanced', alternative=True)
+                extra = self._query(points, 'balanced', alternative=True, avoid_unpaved=avoid_unpaved)
             except RoutingError as exc:
                 failures['alternative'] = dict(status=exc.status, message=str(exc))
             else:
@@ -179,8 +198,9 @@ class RoutingClient:
                               strategies_requested=list(requested), strategy_failures=failures,
                               alternatives_requested=alternatives, alternatives_supported=True)
 
-    def _query(self, points, strategy, alternative=False):
-        params = [('profile',f'bike_{strategy}'),('points_encoded','false'),('instructions','false'),
+    def _query(self, points, strategy, alternative=False, avoid_unpaved=False):
+        prefix = "road_bike" if avoid_unpaved else "bike"
+        params = [('profile',f'{prefix}_{strategy}'),('points_encoded','false'),('instructions','false'),
                   ('calc_points','true'),('way_point_max_distance','0')]
         params += [('point',f"{p['lat']},{p['lon']}") for p in points]
         params += [('details',d) for d in ('road_environment','road_class','surface','smoothness','street_name','osm_way_id')]
@@ -195,9 +215,9 @@ class RoutingClient:
                                422 if response.status_code==400 else 502)
         try:
             body = response.json()
-            manifest = json.loads((ROOT/'data/processed/routing-manifest-m2.json').read_text(encoding='utf-8'))
-            graph_inputs = json.loads((ROOT/'data/processed/m2-graph-input-signature.json').read_text(encoding='utf-8'))
-            if graph_inputs.get('data/processed/shenzhen-m2-bike.osm.pbf') != manifest['bike_extract']['sha256']:
+            manifest = json.loads((ROOT/'data/processed/routing-manifest-m2b.json').read_text(encoding='utf-8'))
+            graph_inputs = json.loads((ROOT/'data/processed/m2b-graph-input-signature.json').read_text(encoding='utf-8'))
+            if graph_inputs.get('data/processed/shenzhen-m2b-bike.osm.pbf') != manifest['bike_extract']['sha256']:
                 raise RoutingError('Routing graph and OSM manifest differ; rebuild/restart GraphHopper')
             accepted = []
             for path in body['paths']:
@@ -208,7 +228,7 @@ class RoutingClient:
                 if len(g)<2 or d[-1]<=0:
                     continue
                 details = path['details']
-                if not {'road_environment', 'road_class', 'osm_way_id'} <= details.keys():
+                if not {'road_environment', 'road_class', 'osm_way_id','surface'} <= details.keys():
                     raise RoutingError('Routing response lacks required access/structure details',502)
                 if any(str(v).lower() in {'motorway','trunk','steps'} for _,_,v in details['road_class']) or any(str(v).lower()=='ferry' for _,_,v in details['road_environment']):
                     raise RoutingError('Routing response violates bicycle model',502)
@@ -218,10 +238,13 @@ class RoutingClient:
                 snap_m = [GEOD.inv(p['lon'],p['lat'],*s[:2])[2] for p,s in zip(points,snapped)]
                 if max(snap_m)>500:
                     raise RoutingError('A location is over 500 m from a permitted bicycle road; choose a closer point',422)
-                sample = dict(name=f"{points[0].get('name') or '起点'} → {points[-1].get('name') or '终点'}",
+                segments = road_segments(details, d)
+                if avoid_unpaved and any(r['surface'] in UNPAVED for r in segments):
+                    raise RoutingError('Strict profile returned explicitly unpaved road', 502)
+                sample = dict(avoid_unpaved=avoid_unpaved, name=f"{points[0].get('name') or '起点'} → {points[-1].get('name') or '终点'}",
                     crs='EPSG:4326',direction='origin-to-destination',geometry_wgs84=g,
                     uncertain_segments=intervals(details['road_environment'],d),
-                    surface_summary=surfaces(details.get('surface',[]),d),
+                    surface_summary=surfaces(details.get('surface',[]),d,segments),
                     requested_points=points,snapped_waypoints=snapped,snap_distances_m=snap_m,
                     source=dict(engine='GraphHopper',version=manifest['graphhopper_version'],
                                 osm_sha256=manifest['signature']['source_sha256'],
@@ -232,7 +255,7 @@ class RoutingClient:
                     data_updated_at=dict(osm=manifest['data_timestamp']),
                     export_rights=dict(gpx=True,license='OSM ODbL 1.0'),
                     routing_details=details,
-                    road_segments=road_segments(details,d),
+                    road_segments=segments,
                     access_warnings=access_warnings(details),
                     routing_note='OSM bicycle access model; obey temporary signs.')
                 if distinct(sample,accepted):

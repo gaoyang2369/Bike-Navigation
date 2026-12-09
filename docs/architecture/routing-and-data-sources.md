@@ -40,3 +40,12 @@
 | Copernicus DEM GLO-30 | 约 30 m 地表模型（DSM，含植被与建筑），免费可商用但需按条款署名 ([COP-DEM](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM)) | 仅下载深圳所需切片；记录缺失数据掩码与垂直基准（EGM2008） |
 | 高德等商业地图/算路 | 平台协议第 4.12 条对复制、衍生、下载与再分发有约束 ([高德平台协议](https://lbs.amap.com/pages/terms)) | 未获明确合同书面授权前，**严禁**接入可导出 GPX 的用户流程 |
 | Strava 热力图等外部轨迹 | 条款禁止抓取、嵌入、提取热度加权或聚合再分发 | **严禁使用**；不将第三方热度纳入方案前提 |
+
+
+## M2-B 路面、地点与图层约定
+
+- `POST /api/v1/plan` 的可选布尔值 `avoid_unpaved` 默认 false，延续普通自行车 API；Web 初次打开为 true。普通、公路车各有综合、少爬坡、绿道三个 LM profile。共享基础模型对明确非铺装及鹅卵石乘 0.05，非明确沥青/水泥/铺装的 path、track、bridleway 再乘 0.08。公路车把明确土、砂、草、碎石等优先级置零，砖石类再乘 0.45。GH 10.2 将 sett 编为 cobblestone、pebblestone 编为 gravel；只在派生算路 PBF 内把 mud 映射到 dirt。
+- 每个候选保留模式及 `surface_summary.by_surface`、`unknown_fraction`。`risk_distance_m` 按路类与路面区间交集分配水平米数，键为 `confirmed_paved`、`unknown_regular_road`、`unknown_high_risk`、`confirmed_unpaved_or_rough`。未标或无法识别的材质在常规路类归第二档，其余保守归第三档，含未标路面且允许骑行的 footway。已标砖石、木面归第四档。
+- `road_rules.json` 的 exclude 进入派生图，warn 在命中 way 时进入候选提示。规则内容摘要、OSM 输入和模型摘要进入版本来源。启动健康检查要求 `/info` 的 profile 名集合与当前 YAML 完全相同，并检查高程。
+- 本地搜索 v4 按十区边界标注；同名同类和 WGS84 椭球距离小于 500 m 才合并。距离公交停车场站点 300 m 内的未命名停车场支持附近名称检索，结果保留自身的名字与坐标。
+- `/api/v1/overlays/cycling-network` 提供本地 WGS84 LineString，属性为 OSM way_id、cycleway 和 bicycle_route；网络和绿道只反映已绘制设施。`/api/v1/overlays/personal-heatmap` 提供本地 100 m 网格中心 Point，count 为经过该格的不同 GPX 文件数。每段沿轨剔除两端的裁剪距离，并排除覆盖任何起终点保护圈的格子。输出仅含格心与计数，供将来按格关联；本版算路未使用频次权重。原轨迹、时间、用户/文件名均不经 API 返回。

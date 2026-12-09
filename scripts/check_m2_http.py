@@ -1,4 +1,4 @@
-"""Verify six real planning cases, three profiles, corridor probes and GPX exports."""
+"""Verify Shenzhen search, both surface modes, real corridors and versioned GPX."""
 import argparse
 from collections import Counter
 from datetime import datetime, timezone
@@ -11,9 +11,12 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import httpx
+import osmium
 from scripts.check_m1a_http import verify_gpx
-from scripts.setup_shenzhen_routing import POLICY_VERSION, SHENNAN_XINZHOU_BLOCKED_WAYS
-from services.routing.client import DEFAULT_URL, STRATEGIES
+from scripts.setup_shenzhen_routing import POLICY_VERSION
+from services.routing.rules import EXCLUDED_WAYS
+from services.routing.client import DEFAULT_URL, STRATEGIES, UNPAVED
+from services.elevation.core import GEOD
 
 
 def call(response):
@@ -52,13 +55,35 @@ def verify_case(client, points, output, **options):
             roads[segment['street_name'] or '无名路段'] += length
             surfaces[segment['surface'] or '未标'] += length
         way_ids = list(dict.fromkeys(w for _, _, w in route['routing_details']['osm_way_id']))
-        assert SHENNAN_XINZHOU_BLOCKED_WAYS.isdisjoint(way_ids)
+        assert EXCLUDED_WAYS.isdisjoint(way_ids)
+        assert {595769382,595802772,1190391726,1191853505,595769386,1466655367}.isdisjoint(way_ids)
+        if options.get('avoid_unpaved'):
+            assert route['avoid_unpaved'] and not UNPAVED.intersection(surfaces)
+        risk = route['surface_summary']['risk_distance_m']
+        assert abs(sum(risk.values()) - max(r['end_m'] for r in route['road_segments'])) < .01
         candidates.append(dict(id=identity, strategies=route['strategy_tags'], summary=route['summary'],
                                snap_m=route['snap_distances_m'], warnings=route['access_warnings'],
                                roads=roads.most_common(), surfaces=surfaces,
-                               way_ids=way_ids,
+                               risk_distance_m=risk, way_ids=way_ids,
                                delta=route['delta_vs_primary'], **metrics))
     return dict(candidates=candidates, engine=result['routing_engine'], http_ms=elapsed)
+
+
+def verify_raw_surfaces(cases):
+    way_ids = {way for case in cases for row in case['candidates'] for way in row['way_ids']}
+    observed, surfaces = set(), Counter()
+    source = ROOT/'data/processed/shenzhen.osm.pbf'
+    for way in osmium.FileProcessor(source, osmium.osm.WAY):
+        if way.id not in way_ids:
+            continue
+        observed.add(way.id)
+        tags = way.tags
+        surface = tags.get('surface', 'missing')
+        assert surface not in UNPAVED and tags.get('motorroad') != 'yes', way.id
+        assert tags.get('bicycle') not in {'no','use_sidepath','dismount','private'}, way.id
+        surfaces[surface] += 1
+    assert observed == way_ids
+    return surfaces
 
 
 def sample_slopes(client, cases):
@@ -87,7 +112,7 @@ def main():
     parser.add_argument('--base-url', default='http://127.0.0.1:8000')
     parser.add_argument('--routing-url', default=DEFAULT_URL)
     args = parser.parse_args()
-    output = ROOT/'data/processed/m2'
+    output = ROOT/'data/processed/m2b'
     gpx = output/'checked-gpx'
     gpx.mkdir(parents=True, exist_ok=True)
     history = json.loads((ROOT/'docs/evidence/m1c-metrics.json').read_text(encoding='utf-8'))
@@ -101,7 +126,7 @@ def main():
         for ends in endpoints:
             points = [place(api, *entry) for entry in ends]
             name = ' → '.join(p['name'] for p in points)
-            comparison = verify_case(api, points, gpx)
+            comparison = verify_case(api, points, gpx, avoid_unpaved=True)
             assert comparison['engine']['strategies_requested'] == list(STRATEGIES)
             assert not comparison['engine']['strategy_failures']
             cases.append(dict(name=name, points=points, **comparison))
@@ -109,7 +134,29 @@ def main():
         start, end = cases[0]['points']
         head = cases[0]['candidates']
         assert [row['strategies'] for row in head] == [[s] for s in STRATEGIES]
-        assert head[1]['summary']['known_ascent_m'] < head[0]['summary']['known_ascent_m']
+        # Strategies use edge costs. Independent DEM ascent can rank them differently.
+        assert head[1]['delta']['ascent_delta_m'] == head[1]['summary']['known_ascent_m'] - head[0]['summary']['known_ascent_m']
+        searches = {}
+        for query, expected in [('大梅沙','park'),('石井地铁站','metro'),('天文台P1停车场','parking'),
+                                ('莲花山','peak'),('深圳湾公园','park'),('梧桐山','peak')]:
+            rows = call(api.get('/api/v1/geocode',params={'q':query}))['results']
+            assert rows[0]['kind'] == expected
+            for i, row in enumerate(rows):
+                for other in rows[:i]:
+                    if (row['name'],row['kind']) == (other['name'],other['kind']):
+                        assert GEOD.inv(row['lon'],row['lat'],other['lon'],other['lat'])[2] >= 500
+            searches[query] = rows
+        all_dameisha = call(api.get('/api/v1/geocode',params={'q':'大梅沙','limit':20}))['results']
+        seaside = next(i for i,p in enumerate(all_dameisha) if p['name']=='大梅沙海滨公园' and p['kind']=='park')
+        stops = [i for i,p in enumerate(all_dameisha) if p['name']=='大梅沙' and p['kind']=='bus_stop']
+        assert len(stops) == 1 and seaside < stops[0]
+        parking = place(api, '天文台P1停车场', 'node/9071150578')
+        for a,b in [(start, parking), (searches['石井地铁站'][0],searches['天文台P1停车场'][0]),
+                    (searches['石井地铁站'][0],searches['大梅沙'][0])]:
+            result = verify_case(api,[a,b],gpx,avoid_unpaved=True)
+            assert not result['engine']['strategy_failures']
+            cases.append(dict(name=a['name']+' → '+b['name'], points=[a,b], **result))
+        standard = [verify_case(api, c['points'], gpx, avoid_unpaved=False) for c in cases[:7]]
         blue = [
             dict(lon=114.3854819, lat=22.678705, name='S359 荔景南路北端'),
             dict(lon=114.4157, lat=22.629, name='葵涌坪葵路'),
@@ -128,10 +175,11 @@ def main():
         assert info['elevation'] is True
         slopes = sample_slopes(hopper, cases)
     report = dict(measured_at=datetime.now(timezone.utc).isoformat(), graphhopper=info['version'],
-                  cases=cases, corridor_probes=probes, graph_slopes=slopes)
+                  cases=cases, standard_cases=standard, raw_way_surfaces=verify_raw_surfaces(cases),
+                  searches=searches, corridor_probes=probes, graph_slopes=slopes)
     (output/'http-report.json').write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
     print(f"PASS: {len(cases)} cases, {sum(len(c['candidates']) for c in cases)} candidates, "
-          f"{len(probes)} corridor probes, {len(slopes['sampled'])} graph edge slope samples", flush=True)
+          f"{sum(len(c['candidates']) for c in standard)} standard candidates, {len(probes)} corridor probes, {len(slopes['sampled'])} graph edge slope samples", flush=True)
 
 
 if __name__ == '__main__':

@@ -10,6 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from services.api import store
 from services.api import geocode
+from services.api.overlays import overlay
 from services.api.planning import Planner, dem_status
 from services.routing.client import RoutingError
 from services.api.gpx import export_gpx
@@ -76,6 +77,7 @@ class PlanRequest(BaseModel):
     origin: Location
     destination: Location
     waypoints: list[Location] = Field(default_factory=list,max_length=8)
+    avoid_unpaved: bool = False
     alternatives: bool = True
     strategies: list[Literal['balanced', 'less_climb', 'greenway']] | None = Field(default=None, min_length=1, max_length=3)
 
@@ -84,6 +86,7 @@ def create_app(directory=store.DEFAULT,planner=None,poi_path=geocode.DEFAULT,web
     app = FastAPI(title='Bike-Navigation')
     web_dist = Path(web_dist)
     app.mount('/assets',StaticFiles(directory=web_dist/'assets',check_dir=False),name='web-assets')
+    app.get('/api/v1/overlays/{name}')(overlay)
     planner = planner or Planner()
     tile_cache = tile_cache or TileCache()
     @app.get('/api/v1/tiles/{style}/{z}/{x}/{y}.png')

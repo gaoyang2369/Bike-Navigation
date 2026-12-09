@@ -1,6 +1,6 @@
 graphhopper:
-  datareader.file: data/processed/shenzhen-m2-bike.osm.pbf
-  graph.location: data/processed/shenzhen-m2-gh
+  datareader.file: data/processed/shenzhen-m2b-bike.osm.pbf
+  graph.location: data/processed/shenzhen-m2b-gh
   graph.encoded_values: bike_access,bike_average_speed,bike_priority,bike_network,road_environment,road_class,surface,smoothness,max_speed,roundabout,mtb_rating,hike_rating,road_access,average_slope,max_slope,osm_way_id
   graph.elevation.provider: hgt
   graph.elevation.cache_dir: data/processed/gh-elevation
@@ -13,12 +13,21 @@ graphhopper:
       custom_model_files: [shenzhen_bike.json, bike_less_climb.json]
     - name: bike_greenway
       custom_model_files: [shenzhen_bike.json, bike_greenway.json]
+    - name: road_bike_balanced
+      custom_model_files: [shenzhen_bike.json, bike_balanced.json, road_bike.json]
+    - name: road_bike_less_climb
+      custom_model_files: [shenzhen_bike.json, bike_less_climb.json, road_bike.json]
+    - name: road_bike_greenway
+      custom_model_files: [shenzhen_bike.json, bike_greenway.json, road_bike.json]
   custom_models.directory: services/routing/custom_models
   profiles_ch: []
   profiles_lm:
     - profile: bike_balanced
     - profile: bike_less_climb
     - profile: bike_greenway
+    - profile: road_bike_balanced
+    - profile: road_bike_less_climb
+    - profile: road_bike_greenway
   prepare.lm.min_network_size: 200
   prepare.min_network_size: 200
   import.osm.ignored_highways: motorway,motorway_link,trunk,trunk_link,steps

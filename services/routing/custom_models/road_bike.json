@@ -1,0 +1,12 @@
+{
+  "priority": [
+    {
+      "if": "surface == DIRT || surface == GROUND || surface == GRAVEL || surface == UNPAVED || surface == SAND || surface == GRASS || surface == COMPACTED || surface == FINE_GRAVEL",
+      "multiply_by": "0"
+    },
+    {
+      "if": "surface == PAVING_STONES || surface == COBBLESTONE",
+      "multiply_by": "0.45"
+    }
+  ]
+}

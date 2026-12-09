@@ -13,11 +13,63 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 import httpx
 import psutil
-from services.routing.client import DEFAULT_URL, RoutingClient
+from services.routing.client import DEFAULT_URL, RoutingClient, configured_profiles
 
 
 def routing_ready():
     return RoutingClient().status()['ready']
+
+
+def project_listener(port):
+    """Accept only the listening JVM for this checkout and our recorded launch."""
+    from scripts.setup_shenzhen_routing import GH_VERSION
+    from datetime import datetime
+    jar = ROOT/f'data/raw/graphhopper/graphhopper-web-{GH_VERSION}.jar'
+    config = ROOT/'services/routing/config.yml'
+    for conn in psutil.net_connections(kind='tcp'):
+        if conn.status != psutil.CONN_LISTEN or conn.laddr.port != port or not conn.pid:
+            continue
+        try:
+            proc = psutil.Process(conn.pid)
+            argv = proc.cmdline()
+            if (proc.name().lower() not in ('java','java.exe') or
+                    argv[-4:] != ['-jar',str(jar),'server',str(config)]):
+                continue
+            for log in (ROOT/'data/processed').glob('*routing-startups.jsonl'):
+                for line in reversed(log.read_text(encoding='utf-8').splitlines()):
+                    event = json.loads(line)
+                    if event['pid'] == proc.pid and abs(datetime.fromisoformat(event['measured_at']).timestamp()
+                            - event['ready_seconds'] - proc.create_time()) < 5:
+                        return proc
+        except (psutil.Error, ValueError, KeyError, OSError):
+            continue
+    return None
+
+
+def prepare_routing(restart=False):
+    url = os.getenv('BIKE_ROUTING_URL', DEFAULT_URL)
+    status = RoutingClient(url).status()
+    if url != DEFAULT_URL:
+        if restart or not status['ready']:
+            raise RuntimeError(f'Check profiles at {url}/info. --restart-routing applies only to {DEFAULT_URL}.')
+        return True
+    with socket.socket() as probe:
+        probe.settimeout(.5)
+        occupied = probe.connect_ex(('127.0.0.1',8989)) == 0
+    if not occupied:
+        return False
+    if status['ready'] and not restart:
+        return True
+    owner = project_listener(8989)
+    if restart and owner:
+        owner.terminate()
+        owner.wait(timeout=20)
+        return False
+    expected = sorted(configured_profiles())
+    observed = status.get('profiles', [])
+    hint = ('Stop this project engine with Ctrl+C in its launcher or run scripts/start_app.py --restart-routing.'
+            if owner else 'Stop the listener in its own console (Ctrl+C); ownership could not be verified.')
+    raise RuntimeError(f'Port 8989 occupied: expected {expected}, observed {observed}. {hint}')
 
 
 def lan_addresses(adapters):
@@ -92,6 +144,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--port',type=int,default=8000)
     parser.add_argument('--check',action='store_true',help='Start, verify readiness, print URLs, then cleanly stop owned processes')
+    parser.add_argument('--restart-routing', action='store_true', help='Restart the verified project JVM on port 8989')
     args = parser.parse_args()
     if not (ROOT/'apps/web/dist/index.html').is_file():
         raise SystemExit('Frontend missing. Run: cd apps/web; npm ci; npm run build')
@@ -103,7 +156,7 @@ def main():
     routing = api = None
     with (logs/'routing-launcher.log').open('w',encoding='utf-8') as routing_log, (logs/'api.log').open('w',encoding='utf-8') as api_log:
         try:
-            if routing_ready():
+            if prepare_routing(args.restart_routing):
                 print(f"Reusing GraphHopper at {os.getenv('BIKE_ROUTING_URL', DEFAULT_URL)}.",flush=True)
             elif os.getenv('BIKE_ROUTING_URL', DEFAULT_URL) != DEFAULT_URL:
                 raise RuntimeError('Configured BIKE_ROUTING_URL has no ready M2 GraphHopper')

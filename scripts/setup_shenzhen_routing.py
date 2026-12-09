@@ -14,22 +14,15 @@ from datetime import datetime, timezone
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import osmium
+from services.routing.rules import EXCLUDED_WAYS, RULES_FILE
 
 BBOX = (113.70, 22.40, 114.68, 22.90)
 GH_VERSION = '10.2'
 JAR_URL = f'https://repo.maven.apache.org/maven2/com/graphhopper/graphhopper-web/{GH_VERSION}/graphhopper-web-{GH_VERSION}.jar'
 PBF_URL = 'https://download.geofabrik.de/asia/china/guangdong-latest.osm.pbf'
-MANIFEST = ROOT/'data/processed/routing-manifest-m2.json'
-POLICY_VERSION = 'sz-bike-access-v4'
+MANIFEST = ROOT/'data/processed/routing-manifest-m2b.json'
+POLICY_VERSION = 'sz-bike-access-v5'
 ELEVATION_FORMAT = 'glo30-hgt-v1'
-# Elevated Shennan/Xinzhou interchange spans and ramps. Ground-level links
-# have separate OSM ways. See the police notice and topology audit in M2 evidence.
-SHENNAN_XINZHOU_BLOCKED_WAYS = {
-    96334028, 245389549, 996625934, 996625935, 1050511757,
-    25435186, 25508410, 96334009, 245385220, 245389534, 245389552, 545784772, 545784773,
-}
-
-
 def digest(path, algorithm='sha256'):
     h = hashlib.new(algorithm)
     with Path(path).open('rb') as f:
@@ -181,10 +174,16 @@ def bike_input(source, destination):
     excluded = 0
     with osmium.SimpleWriter(str(part),overwrite=True) as writer:
         for obj in osmium.FileProcessor(source):
-            if obj.is_way() and (obj.id in SHENNAN_XINZHOU_BLOCKED_WAYS or blocked(dict(obj.tags))):
+            if obj.is_way():
                 tags = dict(obj.tags)
-                tags['bicycle'] = 'no'
-                writer.add_way(obj.replace(tags=tags)); excluded += 1
+                if obj.id in EXCLUDED_WAYS or blocked(tags):
+                    tags['bicycle'] = 'no'
+                    excluded += 1
+                # GH 10.2 maps mud to OTHER. Preserve the raw extract and
+                # encode it as dirt only in the routing-specific derivative.
+                if tags.get('surface') == 'mud':
+                    tags['surface'] = 'dirt'
+                writer.add_way(obj.replace(tags=tags))
             else:
                 writer.add(obj)
     part.replace(destination)
@@ -204,10 +203,10 @@ def main():
             p.unlink(missing_ok=True)
     download(JAR_URL,jar,'.sha1','sha1')
     download(PBF_URL,pbf,'.md5','md5')
-    signature = dict(source_sha256=digest(pbf),bbox=BBOX,policy=POLICY_VERSION)
-    previous_manifest = MANIFEST if MANIFEST.exists() else processed/'routing-manifest.json'
+    signature = dict(source_sha256=digest(pbf),bbox=BBOX,policy=POLICY_VERSION, rules_sha256=digest(RULES_FILE))
+    previous_manifest = MANIFEST if MANIFEST.exists() else processed/'routing-manifest-m2.json'
     old = json.loads(previous_manifest.read_text(encoding='utf-8')) if previous_manifest.exists() else {}
-    clipped, bike = processed/'shenzhen.osm.pbf', processed/'shenzhen-m2-bike.osm.pbf'
+    clipped, bike = processed/'shenzhen.osm.pbf', processed/'shenzhen-m2b-bike.osm.pbf'
     if old.get('signature') == json.loads(json.dumps(signature)) and all(p.exists() and digest(p)==old.get(k,{}).get('sha256') for p,k in ((clipped,'extract'),(bike,'bike_extract'))):
         print(json.dumps(dict(status='cached',**old),ensure_ascii=True)); return
     start = time.perf_counter()

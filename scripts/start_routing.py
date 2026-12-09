@@ -35,16 +35,16 @@ def main():
     parser.add_argument('--heap',default='2g')
     parser.add_argument('--port',type=int,default=8989,help='Loopback HTTP port. Admin uses port + 1.')
     args = parser.parse_args()
-    graph = ROOT/'data/processed/shenzhen-m2-gh'
+    graph = ROOT/'data/processed/shenzhen-m2b-gh'
     config = ROOT/'services/routing/config.yml'
     models = sorted((ROOT/'services/routing/custom_models').glob('*.json'))
-    pbf = ROOT/'data/processed/shenzhen-m2-bike.osm.pbf'
+    pbf = ROOT/'data/processed/shenzhen-m2b-bike.osm.pbf'
     if not pbf.is_file():
         raise SystemExit('Run scripts/setup_shenzhen_routing.py to prepare the M2 bicycle extract first.')
     jar = ROOT/f'data/raw/graphhopper/graphhopper-web-{GH_VERSION}.jar'
     elevation = prepare_elevation(ROOT/'data/raw', ROOT/'data/processed/gh-elevation')
     signature = {p.relative_to(ROOT).as_posix():digest(p) for p in (config,*models,pbf,jar,*elevation)}
-    stamp = ROOT/'data/processed/m2-graph-input-signature.json'
+    stamp = ROOT/'data/processed/m2b-graph-input-signature.json'
     warm = (graph/'properties').exists()
     previous = {k.replace('\\','/'):v for k,v in json.loads(stamp.read_text()).items()} if stamp.exists() else {}
     if warm and previous != signature:
@@ -55,7 +55,7 @@ def main():
             raise SystemExit(f'Port {args.port} already serves GraphHopper; stop it or use another port.')
     except OSError:
         pass
-    log_path = ROOT/'data/processed'/('m2-routing-warm.log' if warm else 'm2-routing-cold.log')
+    log_path = ROOT/'data/processed'/('m2b-routing-warm.log' if warm else 'm2b-routing-cold.log')
     started = time.perf_counter()
     with log_path.open('w',encoding='utf-8') as log:
         proc = subprocess.Popen([java_executable(),'-Xms256m',f'-Xmx{args.heap}',
