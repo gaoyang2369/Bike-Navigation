@@ -1,31 +1,31 @@
 {
-  "distance_influence": 180,
+  "distance_influence": 165,
   "priority": [
     {
-      "if": "urban_density == RESIDENTIAL && average_slope >= 9",
+      "if": "(urban_density == RURAL || (urban_density == RESIDENTIAL && (road_class == CYCLEWAY || road_class == PATH || road_class == TRACK))) && average_slope >= 7",
+      "multiply_by": "0.12"
+    },
+    {
+      "else_if": "(urban_density == RURAL || (urban_density == RESIDENTIAL && (road_class == CYCLEWAY || road_class == PATH || road_class == TRACK))) && average_slope >= 5",
       "multiply_by": "0.45"
     },
     {
-      "if": "urban_density == RURAL && average_slope >= 8",
-      "multiply_by": "0.45"
-    },
-    {
-      "else_if": "urban_density == RURAL && average_slope >= 5",
-      "multiply_by": "0.65"
-    },
-    {
-      "else_if": "average_slope >= 8",
-      "multiply_by": "0.85"
+      "else_if": "average_slope >= 9",
+      "multiply_by": "0.60"
     },
     {
       "if": "max_slope >= 12",
-      "multiply_by": "0.9"
+      "multiply_by": "0.90"
     }
   ],
   "speed": [
     {
-      "if": "urban_density == RURAL && average_slope >= 8",
-      "limit_to": "9"
+      "if": "(urban_density == RURAL || (urban_density == RESIDENTIAL && (road_class == CYCLEWAY || road_class == PATH || road_class == TRACK))) && average_slope >= 7",
+      "limit_to": "8"
+    },
+    {
+      "else_if": "(urban_density == RURAL || (urban_density == RESIDENTIAL && (road_class == CYCLEWAY || road_class == PATH || road_class == TRACK))) && average_slope >= 5",
+      "limit_to": "12"
     }
   ]
 }

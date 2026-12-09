@@ -1,6 +1,6 @@
 graphhopper:
-  datareader.file: data/processed/shenzhen-m2b-bike.osm.pbf
-  graph.location: data/processed/shenzhen-m2c-gh
+  datareader.file: data/processed/shenzhen-m2d-bike.osm.pbf
+  graph.location: data/processed/shenzhen-m2d-gh
   graph.encoded_values: bike_access,bike_average_speed,bike_priority,bike_network,road_environment,road_class,surface,smoothness,max_speed,roundabout,mtb_rating,hike_rating,road_access,average_slope,max_slope,osm_way_id,urban_density,road_class_link
   graph.urban_density.threads: 4
   graph.elevation.provider: hgt
@@ -15,9 +15,9 @@ graphhopper:
     - name: bike_greenway
       custom_model_files: [shenzhen_bike.json, bike_greenway.json]
     - name: road_bike_balanced
-      custom_model_files: [shenzhen_bike.json, bike_balanced.json, road_bike.json]
+      custom_model_files: [shenzhen_bike.json, bike_balanced.json, road_bike.json, road_bike_balanced.json]
     - name: road_bike_less_climb
-      custom_model_files: [shenzhen_bike.json, bike_less_climb.json, road_bike.json]
+      custom_model_files: [shenzhen_bike.json, bike_less_climb.json, road_bike.json, road_bike_less_climb.json]
     - name: road_bike_greenway
       custom_model_files: [shenzhen_bike.json, bike_greenway.json, road_bike.json]
   custom_models.directory: services/routing/custom_models

@@ -20,8 +20,8 @@ BBOX = (113.70, 22.40, 114.68, 22.90)
 GH_VERSION = '10.2'
 JAR_URL = f'https://repo.maven.apache.org/maven2/com/graphhopper/graphhopper-web/{GH_VERSION}/graphhopper-web-{GH_VERSION}.jar'
 PBF_URL = 'https://download.geofabrik.de/asia/china/guangdong-latest.osm.pbf'
-MANIFEST = ROOT/'data/processed/routing-manifest-m2b.json'
-POLICY_VERSION = 'sz-bike-access-v5'
+MANIFEST = ROOT/'data/processed/routing-manifest-m2d.json'
+POLICY_VERSION = 'sz-bike-access-v6.1'
 ELEVATION_FORMAT = 'glo30-hgt-v1'
 def digest(path, algorithm='sha256'):
     h = hashlib.new(algorithm)
@@ -131,6 +131,12 @@ def blocked(tags):
     # use_sidepath is a compulsory sidepath restriction: missing mapped sidepaths
     # are NOT evidence that riding the main carriageway is legal.
     return (tags.get('bicycle') in {'no','private','dismount','use_sidepath'}
+            # A motor carriageway's tunnel centreline cannot represent an
+            # independently mapped cycle track. Keep the latter routable.
+            or (tags.get('tunnel') in {'yes','building_passage'}
+                and tags.get('highway') in {'primary','primary_link','secondary','secondary_link',
+                                            'tertiary','tertiary_link','unclassified','residential',
+                                            'living_street','service','road'})
             or (not bicycle_allowed and tags.get('access') in {'no','private','customers','destination'})
             or (not bicycle_allowed and tags.get('vehicle') in {'no','private','destination'})
             or any('conditional' in k or 'opening_hours' in k for k in tags)
@@ -204,9 +210,9 @@ def main():
     download(JAR_URL,jar,'.sha1','sha1')
     download(PBF_URL,pbf,'.md5','md5')
     signature = dict(source_sha256=digest(pbf),bbox=BBOX,policy=POLICY_VERSION, rules_sha256=digest(RULES_FILE))
-    previous_manifest = MANIFEST if MANIFEST.exists() else processed/'routing-manifest-m2.json'
+    previous_manifest = MANIFEST if MANIFEST.exists() else processed/'routing-manifest-m2b.json'
     old = json.loads(previous_manifest.read_text(encoding='utf-8')) if previous_manifest.exists() else {}
-    clipped, bike = processed/'shenzhen.osm.pbf', processed/'shenzhen-m2b-bike.osm.pbf'
+    clipped, bike = processed/'shenzhen.osm.pbf', processed/'shenzhen-m2d-bike.osm.pbf'
     if old.get('signature') == json.loads(json.dumps(signature)) and all(p.exists() and digest(p)==old.get(k,{}).get('sha256') for p,k in ((clipped,'extract'),(bike,'bike_extract'))):
         print(json.dumps(dict(status='cached',**old),ensure_ascii=True)); return
     start = time.perf_counter()

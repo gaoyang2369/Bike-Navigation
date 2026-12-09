@@ -1,7 +1,7 @@
 # 当前进度与状态（Project Status）
 
 > 最后更新：2026-12-09
-> 当前阶段：**M2-C 已完成本机工程验收，等待架构审阅与 M3 实骑。**
+> 当前阶段：**M2-D 已完成 15 组回归。盐田港西沿海短线仍缺合规连接，M3 气压实测待开展。**
 
 ## 1. 里程碑看板
 
@@ -15,7 +15,8 @@
 | **M2 坡度感知多策略备选算路** | **底座通过，发现 4 项关键体验缺口** | 本地 GLO-30 导图与 3 策略（`bike_balanced`/`bike_less_climb`/`bike_greenway`）已在 8002 验证跑通；但审阅抓出旧引擎复用串味、`surface=dirt` 漏罚导进 2.83 km 土路、公交站误标“道路”刷屏与热力层缺口；[实测](../evidence/m2-multi-strategy-routing.md) |
 | **M2-B 公路车防土路、搜索重构与合规热力层** | **本机验收通过** | 防旧引擎串味、重罚明确非铺装路面 + 公路车模式 + 四档路面风险分层 + 结构化本地黑白名单、深圳 10 区 POI 重构去重、本地骑行绿道/个人 GPX 热力图叠加；[实测与最差样本](../evidence/m2b-verification.md) · [任务书](../plans/m2b-road-bike-search-and-heatmap-brief.md) |
 | **M2-C 高程去伪陡坡与 BRouter 引擎对照** | **本机验收通过，待审阅** | 坪马线 27.12% → 18.95%；15 组、60 条对照轨迹，建议方案 A。见[高程报告](../evidence/m2c-elevation-v03-report.md)、[引擎与最差样本](../evidence/m2c-brouter-vs-graphhopper.md)、[八条实骑清单](../evidence/shenzhen-route-benchmarks.md)及[任务书](../plans/m2c-elevation-truth-and-brouter-benchmark-brief.md) |
-| M3 BSC300 交付与深圳实骑校准 | 待开始（Step 3） | M2-B/M2-C 完成后，在小米 13 Ultra + iGPSPORT App + BSC300 上完成导入（R5–R7）与 6–10 条深圳实骑气压对照校准（R2–R4、R8） |
+| **M2-D 公路车走廊与少坡调优** | **工程回归通过，盐田沿海短线待补证** | 梧桐山少坡线较同版综合少爬 54.6 m。盐田两条旧短线命中通行限制，新综合需绕行 48.24 km。15 组完整回归与石井两条非铺装 way 见[走廊证据](../evidence/m2d-corridor-and-climb-tuning.md)。 |
+| M3 BSC300 交付与深圳实骑校准 | 待开始（Step 3） | 在小米 13 Ultra + iGPSPORT App + BSC300 上完成导入（R5–R7）与深圳实骑气压对照校准（R2–R4、R8）。盐田港西沿海旧线已撤出实骑推荐。 |
 
 ## 2. 2026-12-02 方向校准要点
 
@@ -39,6 +40,7 @@
 - [x] **M2**：本地 GLO-30 图、三策略 LM、红蓝走廊与六组真实规划校验
 - [x] **M2-B 落地**：公路车防土路、四档路面分层、本地道路规则底座、深圳 10 区搜索去重、旧引擎防串味与合规本地热力层
 - [x] **M2-C 实验**：高程 `m1-v0.3`（双线性插值 + 距离加权平滑）、15 组深圳基准集、城区少爬坡防噪声误杀与 BRouter 对照评测
+- [x] **M2-D** 已按有向 OSM way 复核两条争议走廊、定位 489.18 m 非铺装，验证 30 个不可变基准快照。本地新图为 `shenzhen-m2d-gh`，规则为 `sz-bike-access-v6.1`。
 - [ ] **M3 实机**：在小米 13 Ultra 上直接规划真实深圳路线，核验体验后导出 GPX 测试 BSC300 并做气压计实骑校准
 
 日常一键启动：`.\.venv\Scripts\python.exe scripts/start_app.py`。首次先执行 `npm.cmd --prefix apps/web ci` 与 `npm.cmd --prefix apps/web run build`。手机同 Wi-Fi 打开终端打印的 WLAN URL；HTTP 定位/分享不可用时继续搜索、选点与下载。15 组工程回归已完成。实体导入、同步、导航与实骑高程准确性待验证。

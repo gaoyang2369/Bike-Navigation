@@ -21,6 +21,37 @@
     "updated_at": "2026-12-09"
   },
   {
+    "action": "exclude",
+    "way_ids": [
+      101316120,
+      223114717,
+      333856693,
+      564005930,
+      993610601,
+      993610602,
+      1174546253,
+      1174546254,
+      1184387249,
+      1184387253,
+      1193672188,
+      1414839301
+    ],
+    "reason": "盐田临海路、恩上公路列入一级限行，普通自行车亦受限。",
+    "evidence_url": "https://www.sz.gov.cn/zfgb/zcjd/content/post_13006417.html",
+    "updated_at": "2026-12-09"
+  },
+  {
+    "action": "exclude",
+    "way_ids": [
+      219498393,
+      219498394,
+      1345180640
+    ],
+    "reason": "翠竹跨线桥两幅主车道及宝巾路机动车可用的建筑下穿均未核实独立骑行通道，暂排除这些具体 way。",
+    "evidence_url": "https://www.sz.gov.cn/zfgb/zcjd/content/post_13006417.html",
+    "updated_at": "2026-12-09"
+  },
+  {
     "action": "warn",
     "way_ids": [
       135643555,
@@ -31,6 +62,19 @@
     ],
     "reason": "途经马峦山郊野公园一带，公园开放 06:00–18:00，请核对入口及现场通行安排。",
     "evidence_url": "https://cgj.sz.gov.cn/xsmh/gysz/twf/jytb/content/post_10840032.html",
+    "updated_at": "2026-12-09"
+  },
+  {
+    "action": "warn",
+    "way_ids": [
+      284629273,
+      197984418,
+      972309909,
+      972309921,
+      972309922
+    ],
+    "reason": "经梅园路桥群。彩虹桥设有独立非机动车道，请按现场分隔骑行；若桥头未见贯通的骑行通道，请改走地面通道。",
+    "evidence_url": "https://www.sz.gov.cn/cn/xxgk/zfxxgj/bmdt/content/post_12748240.html",
     "updated_at": "2026-12-09"
   }
 ]

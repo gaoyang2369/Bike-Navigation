@@ -6,7 +6,7 @@ from pathlib import Path
 import time
 import httpx
 import yaml
-from services.routing.rules import RULES
+from services.routing.rules import EXCLUDED_WAYS, RULES
 from services.elevation.core import distances, GEOD
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -22,6 +22,16 @@ def configured_profiles():
     return {profile['name'] for profile in config['graphhopper']['profiles']}
 
 
+def current_graph(info):
+    """Successive cost models share profile names; bind readiness to the actual import."""
+    properties = ROOT/'data/processed/shenzhen-m2d-gh/properties.txt'
+    try:
+        with properties.open(encoding='utf-8') as file:
+            return any(line.rstrip() == 'datareader.import.date='+str(info.get('import_date')) for line in file)
+    except OSError:
+        return False
+
+
 UNPAVED = set('unpaved dirt mud ground gravel grass sand compacted fine_gravel pebblestone'.split())
 REGULAR = set('primary secondary tertiary residential unclassified service living_street cycleway'.split())
 
@@ -32,6 +42,8 @@ def access_warnings(details):
     if any(str(surface).lower() in UNPAVED for _, _, surface in details.get('surface', ())):
         warnings.append('含 OSM 标记的非铺装路段。')
     streets = {v for _, _, v in details.get('street_name', ())}
+    if {'盘山路', '梧桐山南路', '盐梅路'} <= streets:
+        warnings.append('盐田港沿岸的骑行通道在当前路网缺少已核实的连续连接，本候选向内陆山地绕行。请核对全程距离和已知爬升。')
     if '葵坝公路' in streets and '坪山金田路' in streets:
         warnings.append('坪山至大鹏绕经小桂方向。金龟隧道及快速路主道受限，尚未核实贯通的可骑辅道；沿途部分路面未标。')
     return warnings
@@ -41,6 +53,14 @@ class RoutingError(Exception):
     def __init__(self,message,status=503):
         super().__init__(message)
         self.status = status
+
+
+def request_path(get, url, params, **options):
+    """Retry a landmark component mismatch on the identical directed graph."""
+    result = get(url, params=params, **options)
+    if result.status_code == 400 and 'Different subnetworks' in result.text:
+        return get(url, params=[*params, ('lm.disable','true')], **options)
+    return result
 
 
 def intervals(details,d):
@@ -148,6 +168,7 @@ class RoutingClient:
             profiles = info.get('profiles', [])
             return dict(ready=info.get('elevation') is True
                         and 'urban_density' in info.get('encoded_values', {})
+                        and current_graph(info)
                         and configured_profiles() == {p['name'] for p in profiles},
                         engine='GraphHopper',version=info.get('version'),profiles=profiles)
         except (httpx.HTTPError,ValueError,AttributeError,TypeError,KeyError):
@@ -159,6 +180,8 @@ class RoutingClient:
         )
         if not requested:
             raise RoutingError('Select at least one bicycle strategy', 422)
+        if not self.status()['ready']:
+            raise RoutingError('Active GraphHopper graph or profiles do not match this planner, or the engine is unavailable')
 
         started = time.perf_counter()
         accepted, failures, errors = [], {}, []
@@ -209,7 +232,7 @@ class RoutingClient:
         if alternative:
             params += [('algorithm','alternative_route'),('alternative_route.max_paths','3')]
         try:
-            response = httpx.get(self.url+'/route',params=params,timeout=35,trust_env=False)
+            response = request_path(httpx.get,self.url+'/route',params,timeout=35,trust_env=False)
         except httpx.HTTPError as exc:
             raise RoutingError('Local routing service unavailable') from exc
         if response.status_code != 200:
@@ -217,9 +240,9 @@ class RoutingClient:
                                422 if response.status_code==400 else 502)
         try:
             body = response.json()
-            manifest = json.loads((ROOT/'data/processed/routing-manifest-m2b.json').read_text(encoding='utf-8'))
-            graph_inputs = json.loads((ROOT/'data/processed/m2c-graph-input-signature.json').read_text(encoding='utf-8'))
-            if graph_inputs.get('data/processed/shenzhen-m2b-bike.osm.pbf') != manifest['bike_extract']['sha256']:
+            manifest = json.loads((ROOT/'data/processed/routing-manifest-m2d.json').read_text(encoding='utf-8'))
+            graph_inputs = json.loads((ROOT/'data/processed/m2d-graph-input-signature.json').read_text(encoding='utf-8'))
+            if graph_inputs.get('data/processed/shenzhen-m2d-bike.osm.pbf') != manifest['bike_extract']['sha256']:
                 raise RoutingError('Routing graph and OSM manifest differ; rebuild/restart GraphHopper')
             accepted = []
             for path in body['paths']:
@@ -232,6 +255,8 @@ class RoutingClient:
                 details = path['details']
                 if not {'road_environment', 'road_class', 'osm_way_id','surface'} <= details.keys():
                     raise RoutingError('Routing response lacks required access/structure details',502)
+                if any(way in EXCLUDED_WAYS for _,_,way in details['osm_way_id']):
+                    raise RoutingError('Routing response includes a locally excluded way; check the graph build',502)
                 if any(str(v).lower() in {'motorway','trunk','steps'} for _,_,v in details['road_class']) or any(str(v).lower()=='ferry' for _,_,v in details['road_environment']):
                     raise RoutingError('Routing response violates bicycle model',502)
                 snapped = [p[:2] for p in path['snapped_waypoints']['coordinates']]

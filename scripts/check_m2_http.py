@@ -112,7 +112,7 @@ def main():
     parser.add_argument('--base-url', default='http://127.0.0.1:8000')
     parser.add_argument('--routing-url', default=DEFAULT_URL)
     args = parser.parse_args()
-    output = ROOT/'data/processed/m2c/http'
+    output = ROOT/'data/processed/m2d/http'
     gpx = output/'checked-gpx'
     gpx.mkdir(parents=True, exist_ok=True)
     history = json.loads((ROOT/'docs/evidence/m1c-metrics.json').read_text(encoding='utf-8'))
@@ -133,10 +133,8 @@ def main():
             print(f"{name}: {len(comparison['candidates'])} GPX/XSD PASS", flush=True)
         start, end = cases[0]['points']
         head = cases[0]['candidates']
-        # With the urban cost curve the first two strategies share a corridor.
-        # The API merges their badges and returns a distinct balanced alternative.
-        assert [row['strategies'] for row in head] == [
-            ['balanced','less_climb'], ['greenway'], ['alternative']]
+        # The strict M2-D profiles now take three distinct Shijing corridors.
+        assert [row['strategies'] for row in head] == [[s] for s in STRATEGIES]
         for candidate in head[1:]:
             assert candidate['delta']['ascent_delta_m'] == candidate['summary']['known_ascent_m'] - head[0]['summary']['known_ascent_m']
         searches = {}

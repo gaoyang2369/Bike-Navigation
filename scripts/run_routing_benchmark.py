@@ -10,12 +10,14 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import httpx
+import osmium
 import psutil
+from scripts.setup_shenzhen_routing import blocked
 from services.api import store
 from services.api.gpx import export_gpx
 from services.api.planning import dem_manifest
 from services.elevation.core import analyze, DEM, distances, VERSION, GEOD
-from services.routing.client import intervals, road_segments, surfaces, UNPAVED
+from services.routing.client import current_graph, intervals, request_path, road_segments, surfaces, UNPAVED
 from services.routing.rules import EXCLUDED_WAYS
 from scripts.check_m1a_http import verify_gpx
 
@@ -48,7 +50,7 @@ def server_process(url):
 
 
 def hopper_request(client, points, profile):
-    response = client.get('/route', params=[
+    response = request_path(client.get,'/route', [
         ('profile', profile), ('instructions','false'), ('points_encoded','false'), ('way_point_max_distance',0),
         *[('point',f"{p['lat']},{p['lon']}") for p in points],
         *[('details', k) for k in ('road_environment','osm_way_id','road_class','surface','street_name')],
@@ -75,17 +77,21 @@ def checked_analysis(geometry, uncertain, case, source, dem, tiles, output):
 
 def benchmark(url, output, baseline=False):
     cases = load_cases()
-    manifest = json.loads((ROOT/'data/processed/routing-manifest-m2b.json').read_text(encoding='utf-8'))
+    generation = 'm2b' if baseline else 'm2d'
+    manifest = json.loads((DATA.parent/f'routing-manifest-{generation}.json').read_text(encoding='utf-8'))
     tiles = dem_manifest()
     process = server_process(url)
     rows = []
+    used_ways = set()
     with httpx.Client(base_url=url, timeout=90, trust_env=False) as client, closing(DEM([ROOT/t['file'] for t in tiles])) as dem:
         info = client.get('/info').json()
         profiles = ['road_bike_balanced','road_bike_less_climb']
         if not set(profiles) <= {p['name'] for p in info['profiles']}:
             raise ValueError(f'Expected strict profiles at {url}')
         if ('urban_density' in info.get('encoded_values', {})) == baseline:
-            raise ValueError('Expected an M2-B graph for --baseline or an M2-C graph for a tuned run')
+            raise ValueError('Expected the original M2-B graph for --baseline or the current tuned graph')
+        if not baseline and not current_graph(info):
+            raise ValueError('GraphHopper import does not match the active local routing graph')
         for profile in profiles:
             hopper_request(client,cases[0]['points'],profile)
         for i, case in enumerate(cases):
@@ -102,7 +108,12 @@ def benchmark(url, output, baseline=False):
                     segs = road_segments(details,d)
                     risk = surfaces(details['surface'],d,segs)
                     assert not any(v in UNPAVED for _,_,v in details['surface'])
-                    assert not EXCLUDED_WAYS.intersection(v for _,_,v in details['osm_way_id'])
+                    excluded = EXCLUDED_WAYS.intersection(v for _,_,v in details['osm_way_id'])
+                    if baseline:
+                        row['historical_ways_now_excluded'] = sorted(excluded)
+                    else:
+                        assert not excluded, excluded
+                        used_ways.update(way for _,_,way in details['osm_way_id'])
                     snaps = path['snapped_waypoints']['coordinates']
                     assert len(snaps) == len(case['points'])
                     row['snap_m'] = [GEOD.inv(p['lon'],p['lat'],*q[:2])[2] for p,q in zip(case['points'],snaps)]
@@ -114,13 +125,27 @@ def benchmark(url, output, baseline=False):
                 except httpx.HTTPError as exc:
                     row['error'] = str(exc)
                 rows.append(row)
-    write_json(output/'report.json',dict(version=VERSION, engine=info, cases=rows))
+    if used_ways:
+        observed = set()
+        for way in osmium.FileProcessor(DATA.parent/'shenzhen.osm.pbf',osmium.osm.WAY):
+            if way.id in used_ways:
+                tags = dict(way.tags)
+                assert not blocked(tags) and tags.get('motorroad') != 'yes', way.id
+                assert tags.get('surface') not in UNPAVED | {'earth','clay'}, way.id
+                observed.add(way.id)
+        assert used_ways == observed, used_ways - observed
+    write_json(output/'report.json',dict(version=VERSION, engine=info, cases=rows,
+                                        raw_ways_checked=len(used_ways), osm_date=manifest['data_timestamp'],
+                                        osm_sha256=manifest['bike_extract']['sha256']))
     if not baseline and not any('error' in row for row in rows):
         by_case = {(row['case'],row['profile']):row for row in rows}
-        for case_id in ('SZB-02','SZB-05'):
+        for case_id in ('SZB-02','SZB-05','SZB-13'):
             balanced, less = (by_case[case_id,profile] for profile in profiles)
             if less['known_ascent_m'] > balanced['known_ascent_m'] + .01:
                 raise ValueError(f'{case_id}: less-climb adds known ascent on the urban regression route')
+        balanced, less = (by_case['SZB-03',profile] for profile in profiles)
+        if less['known_ascent_m'] >= balanced['known_ascent_m']:
+            raise ValueError('SZB-03: the hill route lost its less-climb benefit')
     return rows
 
 
@@ -130,7 +155,7 @@ if __name__ == '__main__':
     parser.add_argument('--baseline', action='store_true', help='Measure the original M2-B cost model')
     parser.add_argument('--output',type=Path)
     args = parser.parse_args()
-    output = args.output or DATA/('gh-before' if args.baseline else 'gh-after')
+    output = args.output or (DATA/'gh-before' if args.baseline else DATA.parent/'m2d/gh-after')
     rows = benchmark(args.routing_url, output, args.baseline)
     failures = [r for r in rows if 'error' in r]
     print(f'{len(rows)-len(failures)} / {len(rows)} GPX XSD + immutable snapshots; {len(failures)} routing failures')

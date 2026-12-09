@@ -162,6 +162,7 @@ def test_historical_m0_snapshot(tmp_path):
 
 
 def test_routing_unavailable_and_via_algorithm(monkeypatch):
+    monkeypatch.setattr(RoutingClient, 'status', lambda self: {'ready': True})
     calls = []
     def offline(url,**kwargs):
         calls.append(kwargs['params'])
@@ -179,6 +180,7 @@ def test_routing_unavailable_and_via_algorithm(monkeypatch):
 def test_strategies_run_in_parallel_with_via_and_merge_tags(monkeypatch):
     gate = Barrier(3, timeout=3)
     routing = RoutingClient()
+    monkeypatch.setattr(routing, 'status', lambda: {'ready': True})
     points = [{'lon':114,'lat':22.55}]*3
 
     def query(received, strategy, alternative=False, avoid_unpaved=False):
@@ -201,12 +203,13 @@ def test_strategies_run_in_parallel_with_via_and_merge_tags(monkeypatch):
 
 def test_graphhopper_details_reach_elevation(monkeypatch,tmp_path):
     import services.routing.client as client_module
+    monkeypatch.setattr(RoutingClient, 'status', lambda self: {'ready': True})
     root = tmp_path/'data/processed'
     root.mkdir(parents=True)
-    (root/'routing-manifest-m2b.json').write_text(json.dumps(dict(graphhopper_version='test',
+    (root/'routing-manifest-m2d.json').write_text(json.dumps(dict(graphhopper_version='test',
         signature={'source_sha256':'fixture','policy':'test'},bike_extract={'sha256':'test'},
         attribution='Synthetic OSM response',data_timestamp='2026-12-02')))
-    (root/'m2c-graph-input-signature.json').write_text(json.dumps({'data/processed/shenzhen-m2b-bike.osm.pbf':'test'}))
+    (root/'m2d-graph-input-signature.json').write_text(json.dumps({'data/processed/shenzhen-m2d-bike.osm.pbf':'test'}))
     monkeypatch.setattr(client_module,'ROOT',tmp_path)
     g = [[114,22.55],[114.002,22.55],[114.004,22.55],[114.009,22.55]]
     path = dict(points={'coordinates':[[*p, 999] for p in g]},
@@ -228,6 +231,45 @@ def test_graphhopper_details_reach_elevation(monkeypatch,tmp_path):
         if v=='bridge':
             assert r['elevation_processed'][i] is None and r['grade_100m'][i] is None
     assert r['surface_summary']['unknown_fraction']==1
-    (root/'m2c-graph-input-signature.json').write_text(json.dumps({'data/processed/shenzhen-m2b-bike.osm.pbf':'stale'}))
+    (root/'m2d-graph-input-signature.json').write_text(json.dumps({'data/processed/shenzhen-m2d-bike.osm.pbf':'stale'}))
     with pytest.raises(RoutingError,match='manifest differ'):
         RoutingClient().route([{'lon':p[0],'lat':p[1]} for p in (g[0],g[-1])])
+
+
+def test_landmark_mismatch_retries_only_same_filtered_profile():
+    from services.routing.client import request_path
+    calls = []
+    def get(url, params):
+        calls.append(params)
+        if len(calls) == 1:
+            return httpx.Response(400,json={'message':'Connection between locations not found. Different subnetworks 7 vs. 4'})
+        return httpx.Response(200)
+    params = [('profile','road_bike_less_climb'), ('point','22.56,114.24'), ('point','22.60,114.32')]
+    assert request_path(get,'/route',params).status_code == 200
+    assert calls == [params, [*params, ('lm.disable','true')]]
+    denied = httpx.Response(400,json={'message':'Connection between locations not found'})
+    assert request_path(lambda *args,**kwargs:denied,'/route',params) is denied
+
+
+def test_direct_planner_rejects_other_graph_import(monkeypatch, tmp_path):
+    import services.routing.client as client_module
+    properties = tmp_path/'data/processed/shenzhen-m2d-gh/properties.txt'
+    properties.parent.mkdir(parents=True)
+    properties.write_text('datareader.import.date=current\n', encoding='utf-8')
+    monkeypatch.setattr(client_module, 'ROOT', tmp_path)
+    def info(url, **kwargs):
+        assert url.endswith('/info')
+        return httpx.Response(200, request=httpx.Request('GET', url),
+                              json={'import_date': 'old', 'elevation': True, 'encoded_values': {'urban_density': True}})
+    monkeypatch.setattr(httpx, 'get', info)
+    assert client_module.current_graph({'import_date': 'current'})
+    with pytest.raises(RoutingError, match='graph or profiles'):
+        RoutingClient().route([{'lon':114,'lat':22.55}]*2)
+
+
+def test_carriageway_tunnels_and_reviewed_yantian_bans():
+    from scripts.setup_shenzhen_routing import blocked
+    from services.routing.rules import EXCLUDED_WAYS
+    assert {223114717,1174546253,1174546254,101316120,564005930} <= EXCLUDED_WAYS
+    assert blocked({'highway':'primary','tunnel':'yes','bicycle':'yes','surface':'asphalt'})
+    assert not blocked({'highway':'cycleway','tunnel':'yes','bicycle':'designated'})

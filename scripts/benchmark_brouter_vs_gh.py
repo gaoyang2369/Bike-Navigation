@@ -160,6 +160,19 @@ class RoadAudit:
             lines.append(line)
         self.index = STRtree(lines)
 
+    def edge_matches(self, a, b):
+        """Return way index and directed offsets for each geometrically plausible match."""
+        mid = Point((a.x+b.x)/2,(a.y+b.y)/2)
+        matches = []
+        for j in self.index.query(mid,predicate='dwithin',distance=1.5):
+            way = self.index.geometries[j]
+            if max(way.distance(a),way.distance(b)) > 1.5:
+                continue
+            start, end = way.project(a), way.project(b)
+            if abs(abs(end-start)-a.distance(b)) <= 2:
+                matches.append((int(j),start,end))
+        return matches
+
     def inspect(self, geometry):
         points = [Point(xy(*p)) for p in geometry]
         d = distances(geometry)
@@ -169,21 +182,14 @@ class RoadAudit:
             length = d[i+1]-d[i]
             if length == 0:
                 continue
-            mid = Point((a.x+b.x)/2,(a.y+b.y)/2)
-            matches = []
-            for j in self.index.query(mid,predicate='dwithin',distance=1.5):
-                way = self.index.geometries[j]
-                if max(way.distance(a),way.distance(b)) > 1.5:
-                    continue
-                l,r = sorted((way.project(a),way.project(b)))
-                if abs(r-l-a.distance(b)) <= 2:
-                    matches.append((int(j),l,r))
+            matches = self.edge_matches(a,b)
             reason = None
             if len(matches) != 1:
                 reason = 'ambiguous' if matches else 'unmatched'
                 risk[reason] += length
             else:
-                j,l,r = matches[0]
+                j,start,end = matches[0]
+                l,r = sorted((start,end))
                 identity,reason,hazards,stops,tagged = self.ways[j]
                 if not tagged:
                     untagged += length
@@ -224,8 +230,8 @@ def compare(gh, output, port):
             case = cases[row['case']]
             source = dict(engine='BRouter' if br else 'GraphHopper', profile=row['profile'],
                           version=RELEASE if br else gh_report['engine']['version'],
-                          osm_date='2026-12-09 tile timestamp; exact edit cutoff unverified' if br else local['data_timestamp'],
-                          input_sha256=GRID_SHA if br else local['bike_extract']['sha256'],
+                          osm_date='2026-12-09 tile timestamp; exact edit cutoff unverified' if br else gh_report.get('osm_date', local['data_timestamp']),
+                          input_sha256=GRID_SHA if br else gh_report.get('osm_sha256', local['bike_extract']['sha256']),
                           audit_sha256=local['extract']['sha256'], mask='OSM 1.5 m unique-way audit')
             if br:
                 # Distance to engine geometry for every via, separately report actual endpoint offsets.
