@@ -21,6 +21,9 @@ from services.api.gpx import SCHEMA, NS, export_gpx
 def verify_gpx(blob,route):
     root = ET.fromstring(blob)
     SCHEMA.assertValid(root)
+    ns = {'g':NS}
+    assert root.findtext('g:metadata/g:desc',namespaces=ns).split(' | ',1)[0] == route['route_version_id']
+    assert root.findtext('g:trk/g:name',namespaces=ns).endswith(' '+route['route_version_id'])
     assert len(root.findall('.//{'+NS+'}trkseg'))==1
     points = root.findall('.//{'+NS+'}trkpt')
     assert len(points)==len(route['geometry_wgs84'])

@@ -100,7 +100,7 @@ def test_api_versions_and_404(tmp_path):
             assert ident in client.get('/debug/m0').text
         assert client.get('/api/v1/routes/missing').status_code == 404
         assert client.get('/api/v1/routes/missing/gpx').status_code == 404
-        assert client.get('/health').json()['analysis_params_version'] == 'm1-v0.2'
+        assert client.get('/health').json()['analysis_params_version'] == 'm1-v0.3'
     corrupt = copy.deepcopy(r)
     corrupt['name'] = 'changed'
     with pytest.raises(ValueError):
@@ -127,6 +127,8 @@ def test_dem_masks_and_boundaries(tmp_path):
     dem = DEM([p])
     try:
         assert dem([[114.05,22.95],[114.15,22.95],[114.05,22.85],[114.15,22.85],[115,22]]) == [0,-3.5,None,None,None]
+        # Interpolation requires every positive-weight neighbour, including at the outer edge.
+        assert dem([[114.10,22.95],[114.10,22.90],[114.001,22.95]]) == pytest.approx([-1.75,None,None])
     finally:
         dem.close()
 

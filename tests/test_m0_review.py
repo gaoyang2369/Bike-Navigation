@@ -25,30 +25,35 @@ def test_tile_boundary_114(tmp_path):
     for order in (paths,paths[::-1]):
         dem = DEM(order)
         try:
-            assert dem([[113.999999,22.6],[114.0,22.6],[114.000001,22.6]]) == [0,-3.5,-3.5]
+            assert dem([[113.999999,22.6],[114.0,22.6],[114.000001,22.6]]) == pytest.approx([-1.749965,-1.75,-1.750035])
         finally:
             dem.close()
 
 
-def test_window_equivalent_to_reference(monkeypatch):
-    import services.elevation.core as core
-    d = [0,5,24,50,75,101,150,151,200]
-    raw = [-3.5,0,10,2,-5,8,None,3,4]
-    expected = []
-    for i,x in enumerate(d):
-        if raw[i] is None:
-            expected.append(None)
-        else:
-            a,b = (0,6) if i < 6 else (7,9)
-            expected.append(np.mean([raw[j] for j in range(a,b) if abs(d[j]-x)<=50]))
-    for a,b in ((0,6),(7,9)):
-        assert core.smooth_window(d,raw,a,b) == pytest.approx(expected[a:b],abs=1e-12)
-    actual = process(d,raw)
-    monkeypatch.setattr(core,'smooth_window',lambda d,z,a,b: [float(np.mean([z[j] for j in range(a,b) if abs(d[j]-d[i])<=50])) for i in range(a,b)])
-    reference = process(d,raw)
-    assert actual[6] is None
-    assert actual[:6] == pytest.approx(reference[:6],abs=1e-12)
-    assert actual[7:] == pytest.approx(reference[7:],abs=1e-12)
+def test_distance_smoothing_ignores_redundant_vertices():
+    from services.elevation.core import steepest
+    d = np.arange(0., 526., 25)
+    z = np.interp(d, [0,150,325,525], [-3., 1., 26., 30.])
+    dense = np.unique(np.r_[d, np.arange(160., 300., .7)])
+    expected = process(d, z)
+    actual = process(dense, np.interp(dense, d, z))
+    assert actual == pytest.approx(np.interp(dense, d, expected), abs=1e-10)
+    assert steepest(dense,actual,0,525) == pytest.approx(steepest(d,expected,0,525), abs=1e-10)
+    assert process([0,25,50,75,100], [0,0,None,-3,-3]) == [0,0,None,-3,-3]
+
+
+def test_bilinear_weights_on_both_axes(tmp_path):
+    p = tmp_path/'slope.tif'
+    with rasterio.open(p,'w',driver='GTiff',height=2,width=2,count=1,dtype='float32',
+                       crs='EPSG:4326',transform=from_origin(114.,23.,.1,.1)) as tile:
+        tile.write(np.array([[-4.,0.],[8.,20.]],dtype='float32'),1)
+    dem = DEM([p])
+    try:
+        # One quarter east, three quarters south from the northwest centre.
+        assert dem([[114.075,22.875]]) == pytest.approx([7.5])
+        assert dem([[114.049,22.95],[114.05,22.951]]) == [None,None]
+    finally:
+        dem.close()
 
 
 @pytest.mark.parametrize('tags',[

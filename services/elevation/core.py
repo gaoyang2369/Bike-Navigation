@@ -3,17 +3,17 @@ import copy
 import hashlib
 import json
 import math
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right
 
 import numpy as np
 import rasterio
 from pyproj import Geod
 
 GEOD = Geod(ellps="WGS84")
-PARAMS = dict(step_m=25, smooth_radius_m=50, hysteresis_m=3,
+PARAMS = dict(step_m=25, smooth_radius_m=75, hysteresis_m=3,
               grade_window_m=100, climb_min_length_m=300, climb_min_ascent_m=20,
               merge_descent_m=8, merge_distance_m=150)
-VERSION = "m1-v0.2"
+VERSION = "m1-v0.3"
 
 
 def distances(geometry):
@@ -39,15 +39,25 @@ def resample(geometry, intervals=()):
 
 
 class DEM:
-    """Nearest pixel sampling; nodata/masks/nonfinite/outside are unknown."""
+    """Bilinear interpolation on aligned WGS84 pixel centres, including seams."""
     def __init__(self, paths):
         self.tiles = []
+        self.offsets = []
         try:
             for p in paths:
                 ds = rasterio.open(p)
                 self.tiles.append(ds)
+                t = ds.transform
                 if ds.crs != rasterio.crs.CRS.from_epsg(4326):
                     raise ValueError("DEM must be EPSG:4326")
+                if t.b or t.d or t.a <= 0 or t.e >= 0:
+                    raise ValueError("DEM requires a north-up pixel grid")
+                reference = self.tiles[0].transform
+                col, row = (t.c-reference.c)/reference.a, (t.f-reference.f)/reference.e
+                if (not np.allclose([t.a,t.e],[reference.a,reference.e], rtol=1e-10, atol=0)
+                        or not np.allclose([col,row], np.rint([col,row]), atol=1e-7, rtol=0)):
+                    raise ValueError("DEM tiles must share an aligned grid")
+                self.offsets.append((round(col), round(row)))
         except Exception:
             self.close()
             raise
@@ -57,17 +67,38 @@ class DEM:
             ds.close()
 
     def __call__(self, geometry):
-        result = []
-        for x, y in geometry:
-            value = None
-            for ds in self.tiles:
-                if ds.bounds.left <= x < ds.bounds.right and ds.bounds.bottom < y <= ds.bounds.top:
-                    v = next(ds.sample([(x, y)], masked=True))[0]
-                    if not np.ma.is_masked(v) and math.isfinite(float(v)):
-                        value = float(v)
-                        break
-            result.append(value)
-        return result
+        if not self.tiles or not len(geometry):
+            return [None] * len(geometry)
+        x, y = np.asarray(geometry, dtype=float).T
+        t = self.tiles[0].transform
+        cols, rows = (x-t.c)/t.a-.5, (y-t.f)/t.e-.5
+        valid = np.isfinite(cols) & np.isfinite(rows)
+        # At exact pixel centres, ignore zero-weight neighbours even at a mask
+        # or tile boundary. Tolerance is in pixels, not geographic degrees.
+        def axes(values):
+            values = np.where(valid, values, 0)
+            values = np.where(abs(values-np.rint(values)) < 1e-9, np.rint(values), values)
+            base = np.floor(values).astype(np.int64)
+            return base, values-base
+        col, fx = axes(cols)
+        row, fy = axes(rows)
+        total = np.zeros(len(x))
+        for dx, wx in ((0, 1-fx), (1, fx)):
+            for dy, wy in ((0, 1-fy), (1, fy)):
+                weight = wx * wy
+                needed = valid & (weight > 0)
+                values = np.full(len(x), np.nan)
+                for ds, (left, top) in zip(self.tiles, self.offsets):
+                    c, r = col+dx-left, row+dy-top
+                    hit = needed & (c >= 0) & (r >= 0) & (c < ds.width) & (r < ds.height)
+                    if hit.any():
+                        cc, rr = c[hit], r[hit]
+                        window = ((rr.min(), rr.max()+1), (cc.min(), cc.max()+1))
+                        band = ds.read(1, window=window, masked=True, out_dtype='float64')
+                        values[hit] = band[rr-rr.min(), cc-cc.min()].filled(np.nan)
+                valid &= ~needed | np.isfinite(values)
+                total[needed] += weight[needed] * values[needed]
+        return [float(v) if ok else None for v, ok in zip(total, valid)]
 
 
 def runs(values):
@@ -82,18 +113,35 @@ def runs(values):
 
 
 def smooth_window(d, raw, a, b):
-    left = right = a
-    total = 0.0
-    smooth = []
-    for i in range(a, b):
-        while right < b and d[right]-d[i] <= PARAMS['smooth_radius_m']:
-            total += raw[right]
-            right += 1
-        while left < right and d[i]-d[left] > PARAMS['smooth_radius_m']:
-            total -= raw[left]
-            left += 1
-        smooth.append(total/(right-left))
-    return smooth
+    """Integrate a piecewise-linear profile in metres on the 25 m analysis grid.
+
+    Evaluate the smoothed curve at fixed grid knots and interpolate it back
+    onto the untouched track geometry. Extra corner vertices get no extra vote.
+    """
+    if b-a <= 1:
+        return list(raw[a:b])
+    positions = np.asarray(d[a:b], dtype=float)
+    start, end = positions[0], positions[-1]
+    step = PARAMS['step_m']
+    interior = np.arange((math.floor(start/step)+1)*step, end, step)
+    grid = np.r_[start, interior[interior < end], end]
+    heights = np.interp(grid, positions, raw[a:b])
+    origin_height = heights[0]
+    heights -= origin_height
+    grid -= start
+    widths = np.diff(grid)
+    slopes = np.diff(heights)/widths
+    areas = np.r_[0., np.cumsum(widths*(heights[1:]+heights[:-1])/2)]
+
+    def integral(at):
+        i = np.clip(np.searchsorted(grid, at, side='right')-1, 0, len(widths)-1)
+        delta = at-grid[i]
+        return areas[i] + delta*(heights[i]+.5*slopes[i]*delta)
+
+    radius = PARAMS['smooth_radius_m']
+    left, right = np.maximum(0, grid-radius), np.minimum(grid[-1], grid+radius)
+    means = origin_height + (integral(right)-integral(left))/(right-left)
+    return np.interp(positions-start, grid, means).tolist()
 
 
 def process(d, raw):
@@ -145,7 +193,7 @@ def grade_at(d, z, start, end):
     if start < d[0] or end > d[-1] or end <= start:
         return None
     a = max(0, bisect_right(d, start)-1)
-    b = min(len(d)-1, bisect_right(d, end))
+    b = min(len(d)-1, bisect_left(d, end))
     if any(v is None for v in z[a:b+1]):
         return None
     return float((np.interp(end, d[a:b+1], z[a:b+1])-np.interp(start, d[a:b+1], z[a:b+1]))*100/(end-start))
